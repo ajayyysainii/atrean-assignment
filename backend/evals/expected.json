@@ -1,0 +1,164 @@
+{
+  "q01": {
+    "kind": "number",
+    "value": 1011411.526573,
+    "unit": "USD"
+  },
+  "q02": {
+    "kind": "number",
+    "value": 245223.825,
+    "unit": "USD"
+  },
+  "q03": {
+    "kind": "number",
+    "value": 1009653.748001,
+    "unit": "USD"
+  },
+  "q04": {
+    "kind": "number",
+    "value": 42569.521938,
+    "unit": "USD"
+  },
+  "q05": {
+    "kind": "table",
+    "values": {
+      "ACC-1": 196990.86,
+      "ACC-2": 247092.11,
+      "ACC-3": 221062.39734,
+      "ACC-4": 203360.72444
+    },
+    "unit": "USD"
+  },
+  "q06": {
+    "kind": "label",
+    "label": "ACC-3",
+    "value": 1.762867,
+    "unit": "%"
+  },
+  "q07": {
+    "kind": "number",
+    "value": 2.797972,
+    "unit": "%"
+  },
+  "q08": {
+    "kind": "number",
+    "value": -4.041785,
+    "unit": "%"
+  },
+  "q09": {
+    "kind": "table",
+    "values": {
+      "ACC-1": -3.197745,
+      "ACC-2": -6.509295,
+      "ACC-3": 1.762867,
+      "ACC-4": -8.174801
+    },
+    "unit": "%"
+  },
+  "q10": {
+    "kind": "table",
+    "values": {
+      "ACC-1": 363.23,
+      "ACC-2": 371.25,
+      "ACC-3": 369.426088,
+      "ACC-4": 317.541636
+    },
+    "unit": "USD",
+    "alt_values": {
+      "ACC-1": 363.23,
+      "ACC-2": 371.25,
+      "ACC-3": 341.97,
+      "ACC-4": 263.07
+    }
+  },
+  "q11": {
+    "kind": "number",
+    "value": 1421.447724,
+    "unit": "USD"
+  },
+  "q12": {
+    "kind": "number",
+    "value": 540.538574,
+    "unit": "USD"
+  },
+  "q13": {
+    "kind": "number",
+    "value": 13737.805471,
+    "unit": "USD"
+  },
+  "q14": {
+    "kind": "number",
+    "value": 5860.929805,
+    "unit": "USD"
+  },
+  "q15": {
+    "kind": "label",
+    "label": "T0092 ACC-1 US1",
+    "value": -836.489503,
+    "unit": "USD"
+  },
+  "q16": {
+    "kind": "number",
+    "value": -2801.667836,
+    "unit": "USD"
+  },
+  "q17": {
+    "kind": "number",
+    "value": 75.58914,
+    "unit": "%"
+  },
+  "q18": {
+    "kind": "number",
+    "value": 9.698801,
+    "unit": "%"
+  },
+  "q19": {
+    "kind": "label",
+    "label": "US3",
+    "value": 137325.87,
+    "unit": "USD"
+  },
+  "q20": {
+    "kind": "number",
+    "value": 12765.703569,
+    "unit": "USD"
+  },
+  "q21": {
+    "kind": "number",
+    "value": 2451.63,
+    "unit": "GBP"
+  },
+  "q22": {
+    "kind": "number",
+    "value": 2958.15,
+    "unit": "USD"
+  },
+  "q23": {
+    "kind": "refuse",
+    "reason": "No data for 2025: coverage is 2026-01-02 to 2026-11-30."
+  },
+  "q24": {
+    "kind": "refuse",
+    "reason": "No data for 2025: coverage is 2026-01-02 to 2026-11-30."
+  },
+  "q25": {
+    "kind": "refuse",
+    "reason": "No JPY exchange rate in the data (only USD, EUR, GBP)."
+  },
+  "q26": {
+    "kind": "refuse",
+    "reason": "A forecast; the data only covers the past (to 2026-11-30)."
+  },
+  "q27": {
+    "kind": "refuse",
+    "reason": "Data ends on 2026-11-30."
+  },
+  "q28": {
+    "kind": "table",
+    "values": {
+      "EUBF": 1411.976915,
+      "USBF": 2958.15
+    },
+    "unit": "USD"
+  }
+}

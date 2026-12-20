@@ -87,7 +87,8 @@ def _build_trade_ledger(con: duckdb.DuckDBPyConnection) -> None:
         )
         """
     )
-    con.executemany("INSERT INTO trade_ledger VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+    if rows:
+        con.executemany("INSERT INTO trade_ledger VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
     con.execute(
         "COMMENT ON TABLE trade_ledger IS 'Every BUY/SELL in date order with running average cost "
         "(security currency). For SELLs: cost_of_units_sold and realized_gain_local.'"

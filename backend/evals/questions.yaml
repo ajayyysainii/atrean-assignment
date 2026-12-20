@@ -1,0 +1,112 @@
+# Eval questions. Expected answers are NOT stored here: evals/ground_truth.py computes them
+# independently (pandas, straight from the CSVs) and writes evals/expected.json keyed by id.
+#
+# category: valuation | return | fees | realized | unrealized | allocation | income | unanswerable | ambiguous
+# required: true for the six questions named in the brief
+# tolerance (optional): {abs: x} or {rel: x}; run_eval.py applies defaults otherwise
+
+# --- valuation -------------------------------------------------------------
+- id: q01
+  question: What was the total market value of all accounts in USD on 2026-09-30?
+  category: valuation
+  required: true
+- id: q02
+  question: What was ACC-3 worth in USD on 2026-10-03?
+  category: valuation
+- id: q03
+  question: What was the total portfolio value in USD on 2026-11-30?
+  category: valuation
+- id: q04
+  question: How much cash, in USD, was held across all accounts on 2026-06-30?
+  category: valuation
+- id: q05
+  question: What was each account's market value in USD on 2026-03-31?
+  category: valuation
+
+# --- return ----------------------------------------------------------------
+- id: q06
+  question: Which account had the highest return in Q3 2026, excluding deposits and withdrawals?
+  category: return
+  required: true
+- id: q07
+  question: What was the whole portfolio's return in Q2 2026, excluding deposits and withdrawals?
+  category: return
+- id: q08
+  question: What was ACC-4's return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals?
+  category: return
+- id: q09
+  question: What was each account's Modified Dietz return in Q3 2026?
+  category: return
+
+# --- fees ------------------------------------------------------------------
+- id: q10
+  question: How much was paid in fees in 2026, by account?
+  category: fees
+  required: true
+- id: q11
+  question: What were total fees across all accounts in 2026, in USD?
+  category: fees
+- id: q12
+  question: How much was paid in fees in October 2026, in USD?
+  category: fees
+
+# --- realized / unrealized -------------------------------------------------
+- id: q13
+  question: What is the realized gain on all sales in 2026?
+  category: realized
+  required: true
+- id: q14
+  question: What was the realized gain in ACC-1 in 2026, in USD?
+  category: realized
+- id: q15
+  question: Which sale in 2026 had the largest realized loss, and how much was it in USD?
+  category: realized
+- id: q16
+  question: What was the total unrealized gain on holdings still held on 2026-11-30, in USD?
+  category: unrealized
+
+# --- allocation ------------------------------------------------------------
+- id: q17
+  question: What share of the total portfolio was in equities on 2026-06-30?
+  category: allocation
+  required: true
+- id: q18
+  question: What share of the total portfolio was in bonds on 2026-09-30?
+  category: allocation
+- id: q19
+  question: What was the largest single holding by USD market value on 2026-11-30?
+  category: allocation
+
+# --- income ----------------------------------------------------------------
+- id: q20
+  question: How much was received in dividends across all accounts in 2026, in USD?
+  category: income
+- id: q21
+  question: How much interest did ACC-4 receive in 2026, in GBP?
+  category: income
+- id: q22
+  question: How much did the Northline Core Bond Fund (USBF) pay in dividends in 2026, in USD?
+  category: income
+
+# --- unanswerable ----------------------------------------------------------
+- id: q23
+  question: What was the bond fund's dividend yield in 2025?
+  category: unanswerable
+  required: true
+- id: q24
+  question: How did my portfolio perform in 2025?
+  category: unanswerable
+- id: q25
+  question: What was my portfolio worth in Japanese yen on 2026-09-30?
+  category: unanswerable
+- id: q26
+  question: What will my portfolio be worth at the end of 2027?
+  category: unanswerable
+- id: q27
+  question: What was the total market value of all accounts on 2026-12-15?
+  category: unanswerable
+
+# --- ambiguous -------------------------------------------------------------
+- id: q28
+  question: How much did the bond fund pay in dividends in 2026, in USD?
+  category: ambiguous
