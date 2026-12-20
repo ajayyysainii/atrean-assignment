@@ -14,7 +14,7 @@ Hard rules from the brief:
 - If the data can't answer the question, the agent **says so** instead of guessing.
 - An eval harness with 20+ questions whose expected answers are computed **independently of the agent**. It reports **accuracy, latency and cost per question**, runs in **two configurations** (at least one open-source model, or two prompt versions), includes a **comparison table**, and reruns with **one command**.
 - A README with a **written analysis (1 page max)**: a hand-check of one answer, the $50k-deposit Modified Dietz example, the most common failure type and its fix, and the data/brief issues with the assumptions made.
-- Setup takes 5 commands or fewer, ships with a `.env.example`, and commits no API keys.
+- Setup takes 5 commands or fewer, ships with a `backend/.env.example`, and commits no API keys.
 - AI chat logs go in `/ai-logs`. Use git and commit as we go.
 - Budget is about 5 hours. The brief judges judgment, not volume.
 - A 45-minute live session follows, including a small change **without AI tools**. The code must be small and easy to change by hand.
@@ -30,7 +30,7 @@ Hard rules from the brief:
 | 20+ eval questions, independent expected answers | `backend/evals/` with a pandas ground truth (§5.5) |
 | Accuracy, latency, cost per question; two configs; comparison table; one command | `make eval` → `results/report.md` (§5.5) |
 | Written analysis, ≤ 1 page | `README.md` (§8) |
-| ≤ 5 setup commands, `.env.example`, no keys | `Makefile`, `.env.example`, `.gitignore` (§9) |
+| ≤ 5 setup commands, `.env.example`, no keys | `Makefile`, `backend/.env.example`, `.gitignore` (§9) |
 | AI logs | `/ai-logs` + `PROMPT_LOG.md` |
 
 ## 2. Tech stack
@@ -247,11 +247,11 @@ atrean-assignment/
 ├── README.md              # setup, written analysis (≤1 page), "another week"
 ├── PROMPT_LOG.md
 ├── ai-logs/               # AI chat logs (required)
-├── .env.example           # OPENAI_API_KEY=, GROQ_API_KEY=, MODEL=, PROMPT_VERSION=
 ├── .gitignore             # .env, node_modules, .venv, __pycache__
 ├── Makefile               # setup | dev | test | eval
 ├── takehome-A-data/       # CSVs (input, committed)
 ├── backend/
+│   ├── .env.example       # OPENAI_API_KEY=, GROQ_API_KEY=, MODEL=, PROMPT_VERSION=
 │   ├── pyproject.toml
 │   ├── app/
 │   │   ├── api.py
@@ -276,7 +276,7 @@ atrean-assignment/
 ## 9. Setup (5 commands or fewer)
 
 ```bash
-cp .env.example .env        # add API key(s)
+cp backend/.env.example backend/.env   # add API key(s)
 make setup                  # uv sync + npm install
 make dev                    # uvicorn :8000 + vite :5173
 make eval                   # ground truth + both configs + report.md

@@ -24,7 +24,7 @@ This is the build plan for [architecture.md](architecture.md), which it follows.
 | `fastapi` + `uvicorn` | HTTP API | Small, typed, auto docs at `/docs` |
 | `pydantic` | `AgentResult` and request models | Shared by the API and evals |
 | `sqlglot` | SQL guard | Parses the SQL to check for one statement, SELECT/WITH only, and no DDL/DML/ATTACH/COPY |
-| `python-dotenv` | Loads `.env` | Keys stay out of git |
+| `python-dotenv` | Loads `backend/.env` | Keys stay out of git |
 | `pandas` | **Ground truth only** | Independent of the DuckDB semantic layer |
 | `pyyaml` | `questions.yaml` | Readable eval set |
 | `pytest` | Tests | Semantic layer, guards, cross-checks |
@@ -40,7 +40,7 @@ Not used on purpose: LangChain/LlamaIndex (a hand-rolled loop is smaller and can
 | C (optional) | `gpt-4.1-mini` | OpenAI | v1 | Prompt ablation, v1 vs v2 |
 | Fallback for B | `qwen2.5-coder:32b` | local Ollama | v2 | Only if Groq isn't available. Cost is $0 |
 
-Each config is one `MODEL` + `PROMPT_VERSION` pair, set in `.env` or on the `run_eval.py` command line.
+Each config is one `MODEL` + `PROMPT_VERSION` pair, set in `backend/.env` or on the `run_eval.py` command line.
 
 ### 1.4 Frontend (`frontend/`, already scaffolded)
 
@@ -51,7 +51,7 @@ React 19 + Vite + TypeScript and plain CSS. No UI library, state library or rout
 ### Phase 0 — Repo skeleton (15 min)
 
 - `git init`, then add `.gitignore` (`.env`, `.venv`, `node_modules`, `__pycache__`, `frontend/dist`).
-- `.env.example` with `OPENAI_API_KEY=`, `GROQ_API_KEY=`, `MODEL=gpt-4.1-mini`, `PROMPT_VERSION=v2`.
+- `backend/.env.example` with `OPENAI_API_KEY=`, `GROQ_API_KEY=`, `MODEL=gpt-4.1-mini`, `PROMPT_VERSION=v2`.
 - `backend/pyproject.toml` with the deps above, then `uv sync`.
 - `Makefile` targets: `setup`, `dev`, `api`, `web`, `test`, `eval`, `ground-truth`.
 - `ai-logs/` folder; export this chat there at the end.
