@@ -25,6 +25,10 @@ MAX_SQL_ERRORS = 3     # failed queries before giving up
 MAX_REJECTIONS = 2     # final answers rejected by the number guard before giving up
 MAX_RATE_LIMIT_WAITS = 6  # e.g. Groq free tier: 8k tokens/minute
 MAX_BAD_TOOL_CALLS = 3    # replies the provider rejects (e.g. a tool name that does not exist)
+# gpt-oss on Groq often answers in text when a tool call is forced, and Groq then rejects the
+# whole reply (400 "model did not call a tool"). With "auto" the reply comes back and the loop
+# below asks again for a tool call. Measured on q01: "required" failed 5 calls in a row, "auto" answered in 3.
+AUTO_TOOL_CHOICE_MODELS = ("gpt-oss",)
 MAX_RATE_LIMIT_PAUSE = 120  # seconds; a longer "try again in" means a daily quota, so give up
 TOOL_NAMES = ", ".join(t["function"]["name"] for t in TOOLS)
 
@@ -152,12 +156,13 @@ def ask(question: str, model: str | None = None, prompt_version: str | None = No
         {"role": "user", "content": question},
     ]
     sql_errors = rejections = bad_tool_calls = 0
+    tool_choice = "auto" if any(m in model for m in AUTO_TOOL_CHOICE_MODELS) else "required"
 
     while run.steps < MAX_STEPS:
         run.steps += 1
         try:
             response = run.complete(
-                messages=messages, tools=TOOLS, tool_choice="required", temperature=0, timeout=60,
+                messages=messages, tools=TOOLS, tool_choice=tool_choice, temperature=0, timeout=60,
             )
         except litellm.BadRequestError as e:
             # Some open models call a tool that doesn't exist or none at all; the provider rejects

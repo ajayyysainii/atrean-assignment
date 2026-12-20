@@ -37,10 +37,11 @@ export default function App() {
 
   return (
     <main className="page">
-      <header>
+      <header className="hero">
+        <p className="brand"><span className="brand__mark" aria-hidden="true" />Kestrel</p>
         <h1>Ask my portfolio</h1>
         <p className="muted">
-          Plain-English questions about the Kestrel accounts. Every number comes from a SQL query you can check below.
+          Plain-English questions about your accounts. Every number comes from a SQL query you can check.
         </p>
       </header>
 
@@ -60,16 +61,26 @@ export default function App() {
       </form>
 
       {examples.length > 0 && (
-        <ul className="examples" aria-label="Example questions">
-          {examples.map((ex) => (
-            <li key={ex}>
-              <button type="button" onClick={() => void submit(ex)} disabled={loading}>{ex}</button>
-            </li>
-          ))}
-        </ul>
+        <section aria-labelledby="examples-title">
+          <h2 id="examples-title" className="eyebrow">Try a question from the brief</h2>
+          <ul className="examples">
+            {examples.map((ex) => (
+              <li key={ex}>
+                <button type="button" onClick={() => void submit(ex)} disabled={loading}>{ex}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
-      {loading && <p className="muted" role="status">Querying the data…</p>}
+      {loading && (
+        <div className="card card--loading" role="status">
+          <span className="visually-hidden">Querying the data…</span>
+          <span className="skeleton skeleton--short" />
+          <span className="skeleton skeleton--value" />
+          <span className="skeleton" />
+        </div>
+      )}
       {error && <p className="card card--error" role="alert">Request failed: {error}</p>}
 
       {result && (

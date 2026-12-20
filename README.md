@@ -1,6 +1,6 @@
 # Kestrel · Ask My Portfolio
 
-An agent that answers plain-English questions about an investment portfolio and shows its working: the **number**, a **one-line explanation**, the **SQL that ran** and the **rows it used**. The model only writes SQL. DuckDB does every calculation, and a guard in code rejects any answer whose numbers don't appear in a query result. Questions the data can't answer get an explicit refusal.
+An agent that answers plain-English questions about an investment portfolio and shows its working: the **number**, a **one-line explanation**, the **SQL that ran** and the **rows it used**. The model only writes SQL. DuckDB does every calculation, and a guard in code rejects any answer whose reported values (`value` / `values`) don't appear in a query result. The free-text explanation is not checked by the guard; the prompt tells the model not to put new numbers there. Questions the data can't answer get an explicit refusal.
 
 ![stack](https://img.shields.io/badge/Python-3.11+-blue) ![stack](https://img.shields.io/badge/DuckDB-SQL-yellow) ![stack](https://img.shields.io/badge/React-Vite-61dafb)
 
@@ -12,18 +12,18 @@ Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), Node 20+ and make.
 cp backend/.env.example backend/.env   # then add OPENAI_API_KEY and GROQ_API_KEY
 make setup                             # uv sync + npm install
 make dev                               # API on :8000, web app on http://localhost:5173
-make test                              # 106 tests, no API calls
+make test                              # 115 tests, no API calls
 make eval                              # ground truth -> configs A and B -> backend/evals/results/report.md
 ```
 
-`make eval` reruns everything with one command. Config C (the prompt comparison) runs with `cd backend && uv run python -m evals.run_eval --configs C`. Results are saved after every question. If Groq's free daily quota runs out partway through B, the run stops without scoring the rest, and `--configs B --resume` finishes it later. Ask a single question from the terminal with `cd backend && uv run python -m app.agent "your question"`.
+`make eval` reruns everything with one command. Config C (the prompt comparison) runs with `cd backend && uv run python -m evals.run_eval --configs C`. Results are saved after every question. If a Groq free-tier limit stops B partway, the run stops without scoring the rest, and `--configs B --resume` finishes it later. Ask a single question from the terminal with `cd backend && uv run python -m app.agent "your question"`.
 
 ## How it works
 
 ```
 question ─▶ agent loop (LiteLLM, tool calls) ─▶ run_sql ─▶ SQL guard ─▶ DuckDB (read-only)
                     │                                                   raw CSVs → cleaned views → semantic views + macros
-                    └─▶ final_answer ─▶ number guard (every number must be in a cited result) ─▶ API ─▶ React UI
+                    └─▶ final_answer ─▶ number guard (value(s) must be in a cited result) ─▶ API ─▶ React UI
                     └─▶ cannot_answer (outside the dates, missing data, forecasts)
 ```
 
@@ -46,7 +46,20 @@ question ─▶ agent loop (LiteLLM, tool calls) ─▶ run_sql ─▶ SQL guard
 
 28 questions, one run per config. The full tables, including every question and every failure with its SQL, are in [backend/evals/results/report.md](backend/evals/results/report.md).
 
-<!-- EVAL-TABLE -->
+| | **A** `gpt-4.1-mini`, prompt v2 | **B** `gpt-oss-120b` (open-weight, Groq), v2 | **C** `gpt-4.1-mini`, prompt v1 |
+|---|---|---|---|
+| Accuracy | **27/28 (96%)** | **25/28 (89%)** | **27/28 (96%)** |
+| Required 6 | 6/6 | 6/6 | 6/6 |
+| Refusals (5 unanswerable) | 5/5 | 5/5 | 5/5 |
+| No answer (errors) | 0 | 3 | 0 |
+| Latency p50 / p95 | 3.8s / 5.5s | 1.8s / 4.2s | 3.6s / 5.2s |
+| Cost per question | $0.0023 | $0.0046 | $0.0015 |
+| Tokens (all 28) | 152k | 374k | 98k |
+
+- **A vs B (two models, one open-weight):** B is twice as fast but costs twice as much per question. Even its correct answers use about twice A's input tokens (11.7k vs 5.3k), because it often replies in text first and needs a reminder to call a tool. Its 3 failures used all 8 model calls each.
+- **A vs C (two prompt versions):** the same score, failing on different questions. The v2 prompt costs about 50% more in tokens. Most of the correctness comes from the semantic layer, not the prompt.
+
+Latency doesn't include the 638s B spent waiting on Groq's free-tier rate limits.
 
 ## Written analysis
 
@@ -68,7 +81,9 @@ The agent's answer, the pandas script and this plain-Python check all agree to t
 
 [test_dietz.py](backend/tests/test_dietz.py) runs this exact case through the SQL macro and through the pandas code.
 
-**3. What it gets wrong most often, and the fix.** <!-- FAILURES -->
+**3. What it gets wrong most often, and the fix.** No answer had a wrong figure for what its query computed. The failures were in finishing the task and in reading the question.
+- **B never finishes (q04, q07, q08).** gpt-oss ran the right query and got the one row it needed, then replied in plain text instead of calling `final_answer` until the 8-step limit. Forcing a tool call made this worse: Groq rejected the text replies outright, so I let gpt-oss choose and remind it in the loop. Fix: after a successful query, force `final_answer` by name.
+- **A and C give the wrong shape of answer (q12, q28).** A gave October fees per account when one total was asked for. C added the two bond funds together instead of reporting each. Fix: put the expected shape (a total, per account or per fund) in `final_answer` and check it in code.
 
 **4. Problems in the data or the brief, and what I assumed.**
 - **GB1 prices are in pence.** They run 1,230–1,370, while buy T0046 (7,247 units for £98,124.38) implies £13.54, which is exactly that day's close ÷ 100. I divide by 100. Without this, ACC-4 is overvalued by about $10.6M.
@@ -89,9 +104,10 @@ The agent's answer, the pandas script and this plain-Python check all agree to t
 - Ask a clarifying question when a question is ambiguous, instead of choosing a reading and saying so. Support follow-ups ("and in Q2?").
 - A larger eval set with paraphrases and adversarial questions. Several runs per config to measure how much results vary between runs.
 - A check on the shape of an answer (one total vs a breakdown). An LLM judge for the explanations.
+- Extend the number guard to numbers in the explanation text, and stop it accepting a value that is a result ×100 or ÷100 (it does today, so a fraction can pass as a percent).
 - Time-weighted return alongside Modified Dietz. Charts of value over time and allocation.
 - Flag data anomalies like GB1 and T0127 automatically when the data loads.
 
 ## AI use
 
-Built with AI assistance (Claude Code, Claude Opus 5.5). The full conversation that produced the design, code, tests and this README is in [ai-logs/](ai-logs/).
+Built with AI assistance (Claude Code, Claude Opus 5.5). The prompts I used, the bugs caught and how correctness was verified are in [ai-logs/](ai-logs/); the full session transcript is available on request.

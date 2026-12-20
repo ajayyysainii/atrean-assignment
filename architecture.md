@@ -31,7 +31,7 @@ Hard rules from the brief:
 | Accuracy, latency, cost per question; two configs; comparison table; one command | `make eval` → `results/report.md` (§5.5) |
 | Written analysis, ≤ 1 page | `README.md` (§8) |
 | ≤ 5 setup commands, `.env.example`, no keys | `Makefile`, `backend/.env.example`, `.gitignore` (§9) |
-| AI logs | `/ai-logs` + `PROMPT_LOG.md` |
+| AI logs | `/ai-logs` |
 
 ## 2. Tech stack
 
@@ -245,7 +245,6 @@ Further coverage:
 atrean-assignment/
 ├── architecture.md
 ├── README.md              # setup, written analysis (≤1 page), "another week"
-├── PROMPT_LOG.md
 ├── ai-logs/               # AI chat logs (required)
 ├── .gitignore             # .env, node_modules, .venv, __pycache__
 ├── Makefile               # setup | dev | test | eval

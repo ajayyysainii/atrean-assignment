@@ -154,3 +154,20 @@ def test_daily_quota_is_not_waited_out(script, monkeypatch):
     monkeypatch.setattr(loop.time, "sleep", slept.append)
     r = loop.ask("x", model="fake")
     assert r.status == "error" and "RateLimitError" in r.explanation and slept == []
+
+
+def test_tool_choice_per_model(script, monkeypatch):
+    script(("cannot_answer", {"reason": "x"}))
+    real, seen = loop.litellm.completion, []
+
+    def spy(**kw):
+        seen.append(kw["tool_choice"])
+        return real(**kw)
+
+    monkeypatch.setattr(loop.litellm, "completion", spy)
+    loop.ask("x", model="fake")
+    assert seen == ["required"]
+    script(("cannot_answer", {"reason": "x"}))
+    monkeypatch.setattr(loop.litellm, "completion", spy)
+    loop.ask("x", model="groq/openai/gpt-oss-120b")
+    assert seen[-1] == "auto"

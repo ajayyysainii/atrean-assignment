@@ -13,8 +13,8 @@ export function RowsTable({ query }: { query: Query }) {
       <table>
         <thead>
           <tr>
-            {query.columns.map((c) => (
-              <th key={c} scope="col">{c}</th>
+            {query.columns.map((c, j) => (
+              <th key={c} scope="col" className={typeof query.rows[0][j] === 'number' ? 'num' : undefined}>{c}</th>
             ))}
           </tr>
         </thead>

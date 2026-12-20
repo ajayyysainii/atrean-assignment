@@ -10,6 +10,7 @@ export function SqlPanel({ queries }: { queries: Query[] }) {
       {queries.map((q, i) => (
         <details key={q.id} open={i === queries.length - 1}>
           <summary>
+            <span className="step">{q.id}</span>
             Query {q.id}
             {q.error ? <span className="badge badge--error">error</span> : <span className="badge">{q.rows.length} {q.rows.length === 1 ? 'row' : 'rows'}</span>}
           </summary>
