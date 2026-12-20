@@ -1,122 +1,90 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState, type FormEvent } from 'react'
+import { ask, getExamples, type AgentResult } from './api'
+import { AnswerCard } from './components/AnswerCard'
+import { SqlPanel } from './components/SqlPanel'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [question, setQuestion] = useState('')
+  const [examples, setExamples] = useState<string[]>([])
+  const [result, setResult] = useState<AgentResult | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    getExamples().then(setExamples).catch(() => setExamples([]))
+  }, [])
+
+  async function submit(q: string) {
+    const text = q.trim()
+    if (!text || loading) return
+    setQuestion(text)
+    setLoading(true)
+    setError(null)
+    setResult(null)
+    try {
+      setResult(await ask(text))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    void submit(question)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
+    <main className="page">
+      <header>
+        <h1>Ask my portfolio</h1>
+        <p className="muted">
+          Plain-English questions about the Kestrel accounts. Every number comes from a SQL query you can check below.
+        </p>
+      </header>
+
+      <form className="ask" onSubmit={onSubmit}>
+        <label htmlFor="question" className="visually-hidden">Question</label>
+        <input
+          id="question"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="e.g. What was the total market value of all accounts on 2026-09-30?"
+          autoComplete="off"
+          disabled={loading}
+        />
+        <button type="submit" disabled={loading || question.trim().length < 3}>
+          {loading ? 'Thinking…' : 'Ask'}
         </button>
-      </section>
+      </form>
 
-      <div className="ticks"></div>
+      {examples.length > 0 && (
+        <ul className="examples" aria-label="Example questions">
+          {examples.map((ex) => (
+            <li key={ex}>
+              <button type="button" onClick={() => void submit(ex)} disabled={loading}>{ex}</button>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {loading && <p className="muted" role="status">Querying the data…</p>}
+      {error && <p className="card card--error" role="alert">Request failed: {error}</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      {result && (
+        <>
+          <AnswerCard result={result} />
+          <SqlPanel queries={result.queries} />
+          <footer className="meta">
+            <span>{result.model} · prompt {result.prompt_version}</span>
+            <span>{(result.latency_ms / 1000).toFixed(1)}s</span>
+            <span>{(result.input_tokens + result.output_tokens).toLocaleString()} tokens</span>
+            <span>${result.cost_usd.toFixed(4)}</span>
+            {result.rate_limit_wait_ms > 0 && <span>+{(result.rate_limit_wait_ms / 1000).toFixed(0)}s rate-limit wait</span>}
+          </footer>
+        </>
+      )}
+    </main>
   )
 }
-
-export default App

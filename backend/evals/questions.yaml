@@ -74,7 +74,9 @@
   question: What share of the total portfolio was in bonds on 2026-09-30?
   category: allocation
 - id: q19
-  question: What was the largest single holding by USD market value on 2026-11-30?
+  # Reworded after the first run: "largest single holding" could mean one position (GB1 in ACC-4)
+  # or one security summed across accounts (US3). The expected answer is the latter.
+  question: Which security had the largest total USD market value across all accounts on 2026-11-30?
   category: allocation
 
 # --- income ----------------------------------------------------------------

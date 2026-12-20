@@ -126,10 +126,11 @@ SELECT
     asset_class,
     any_value(date) AS valuation_date,
     round(sum(value_usd), 2) AS value_usd,
-    round(sum(value_usd) / sum(sum(value_usd)) OVER (), 6) AS share_incl_cash,
+    -- Shares in percent (75.5891 means 75.5891%), so the model never converts units itself.
+    round(100 * sum(value_usd) / sum(sum(value_usd)) OVER (), 4) AS pct_incl_cash,
     CASE WHEN asset_class <> 'cash' THEN round(
-        sum(value_usd) / sum(CASE WHEN asset_class <> 'cash' THEN sum(value_usd) END) OVER (), 6)
-    END AS share_excl_cash
+        100 * sum(value_usd) / sum(CASE WHEN asset_class <> 'cash' THEN sum(value_usd) END) OVER (), 4)
+    END AS pct_excl_cash
 FROM holdings_on(d)
 GROUP BY asset_class
 ORDER BY value_usd DESC;

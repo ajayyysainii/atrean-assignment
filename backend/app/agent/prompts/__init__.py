@@ -14,7 +14,7 @@ MACROS = {
     "portfolio_value(d)": ("portfolio_value('2026-06-30')",
                            "USD value per account plus a TOTAL row on date d. Includes cash."),
     "allocation(d)": ("allocation('2026-06-30')",
-                      "USD value and share per asset_class (equity, bond, cash) on date d."),
+                      "USD value and percent share per asset_class (equity, bond, cash) on date d; pct_* are already in percent."),
     "unrealized_gains(d)": ("unrealized_gains('2026-06-30')",
                             "Per holding on date d: market value - average cost basis, local and USD."),
     "modified_dietz(start_date, end_date)": (

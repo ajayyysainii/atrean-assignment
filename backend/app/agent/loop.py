@@ -7,6 +7,7 @@ final_answer is accepted only if every number in it appears in a cited query res
 """
 
 import json
+import re
 import time
 from typing import Literal
 
@@ -22,6 +23,19 @@ from app.db.loader import readonly_connection
 MAX_STEPS = 8          # model calls per question
 MAX_SQL_ERRORS = 3     # failed queries before giving up
 MAX_REJECTIONS = 2     # final answers rejected by the number guard before giving up
+MAX_RATE_LIMIT_WAITS = 6  # e.g. Groq free tier: 8k tokens/minute
+MAX_BAD_TOOL_CALLS = 3    # replies the provider rejects (e.g. a tool name that does not exist)
+MAX_RATE_LIMIT_PAUSE = 120  # seconds; a longer "try again in" means a daily quota, so give up
+TOOL_NAMES = ", ".join(t["function"]["name"] for t in TOOLS)
+
+
+def retry_after_seconds(message: str) -> float | None:
+    """Seconds in a provider's "try again in 1h2m3.5s" / "in 2.5s" / "in 450ms", or None."""
+    m = re.search(r"try again in ((?:[\d.]+(?:ms|h|m|s))+)", message)
+    if not m:
+        return None
+    scale = {"ms": 0.001, "h": 3600, "m": 60, "s": 1}
+    return sum(float(n) * scale[u] for n, u in re.findall(r"([\d.]+)(ms|h|m|s)", m.group(1)))
 
 litellm.suppress_debug_info = True
 
@@ -56,6 +70,7 @@ class AgentResult(BaseModel):
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
+    rate_limit_wait_ms: int = 0  # time spent waiting on provider rate limits (not in latency_ms)
 
 
 class _Run:
@@ -67,23 +82,44 @@ class _Run:
         self.input_tokens = self.output_tokens = 0
         self.cost = 0.0
         self.steps = 0
+        self.waited = 0.0
         self.start = time.perf_counter()
 
     def track(self, response) -> None:
         usage = getattr(response, "usage", None)
-        if usage:
-            self.input_tokens += usage.prompt_tokens or 0
-            self.output_tokens += usage.completion_tokens or 0
-        try:
-            self.cost += litellm.completion_cost(completion_response=response) or 0.0
+        if not usage:
+            return
+        tokens_in, tokens_out = usage.prompt_tokens or 0, usage.completion_tokens or 0
+        self.input_tokens += tokens_in
+        self.output_tokens += tokens_out
+        try:  # price by our model name: providers may echo it without the "groq/" prefix
+            cost_in, cost_out = litellm.cost_per_token(
+                model=self.model, prompt_tokens=tokens_in, completion_tokens=tokens_out)
+            self.cost += cost_in + cost_out
         except Exception:  # unknown model price (e.g. local Ollama): report 0
             pass
+
+    def complete(self, **kwargs):
+        """One model call. On a short rate limit (per minute), wait as long as the provider asks,
+        then retry. A long one (a daily quota) is raised at once: waiting would not help."""
+        for _ in range(MAX_RATE_LIMIT_WAITS):
+            try:
+                return litellm.completion(model=self.model, **kwargs)
+            except litellm.RateLimitError as e:
+                hint = retry_after_seconds(str(e))
+                if hint is not None and hint > MAX_RATE_LIMIT_PAUSE:
+                    raise
+                pause = min(hint + 1 if hint is not None else 20.0, 65.0)
+                time.sleep(pause)
+                self.waited += pause
+        return litellm.completion(model=self.model, **kwargs)
 
     def result(self, status, explanation, **answer) -> AgentResult:
         return AgentResult(
             question=self.question, status=status, explanation=explanation, queries=self.queries,
             model=self.model, prompt_version=self.prompt_version, steps=self.steps,
-            latency_ms=int((time.perf_counter() - self.start) * 1000),
+            latency_ms=int((time.perf_counter() - self.start - self.waited) * 1000),
+            rate_limit_wait_ms=int(self.waited * 1000),
             input_tokens=self.input_tokens, output_tokens=self.output_tokens,
             cost_usd=round(self.cost, 6), **answer,
         )
@@ -115,15 +151,25 @@ def ask(question: str, model: str | None = None, prompt_version: str | None = No
         {"role": "system", "content": system_prompt(con, prompt_version)},
         {"role": "user", "content": question},
     ]
-    sql_errors = rejections = 0
+    sql_errors = rejections = bad_tool_calls = 0
 
     while run.steps < MAX_STEPS:
         run.steps += 1
         try:
-            response = litellm.completion(
-                model=model, messages=messages, tools=TOOLS, tool_choice="required",
-                temperature=0, num_retries=2, timeout=60,
+            response = run.complete(
+                messages=messages, tools=TOOLS, tool_choice="required", temperature=0, timeout=60,
             )
+        except litellm.BadRequestError as e:
+            # Some open models call a tool that doesn't exist or none at all; the provider rejects
+            # the reply. Tell the model and let it try again.
+            text = str(e).lower()
+            if bad_tool_calls < MAX_BAD_TOOL_CALLS and ("tool call validation" in text or "did not call a tool" in text):
+                bad_tool_calls += 1
+                messages.append({"role": "user", "content":
+                                 f"Your last reply was rejected: {str(e)[-160:]}. Reply only by calling one of "
+                                 f"these tools: {TOOL_NAMES}."})
+                continue
+            return run.result("error", f"Model call failed: BadRequestError: {str(e)[:200]}")
         except Exception as e:
             return run.result("error", f"Model call failed: {type(e).__name__}: {str(e)[:200]}")
         run.track(response)
@@ -131,7 +177,7 @@ def ask(question: str, model: str | None = None, prompt_version: str | None = No
         calls = msg.tool_calls or []
         messages.append(msg.model_dump(exclude_none=True))
         if not calls:
-            messages.append({"role": "user", "content": "Respond by calling one of the tools."})
+            messages.append({"role": "user", "content": f"Respond by calling one of these tools: {TOOL_NAMES}."})
             continue
 
         for call in calls:

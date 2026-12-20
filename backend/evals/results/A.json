@@ -1,0 +1,1242 @@
+{
+  "config": "A",
+  "model": "gpt-4.1-mini",
+  "prompt_version": "v2",
+  "about": "closed model, prompt v2",
+  "run_at": "2026-12-20T19:10:18",
+  "commit": "b30368d+uncommitted",
+  "rows": [
+    {
+      "id": "q01",
+      "category": "valuation",
+      "required": true,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was the total market value of all accounts in USD on 2026-09-30?",
+        "status": "answered",
+        "value": 1011411.53,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total market value of all accounts including cash on 2026-09-30 in USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT value_usd FROM portfolio_value('2026-09-30') WHERE account_id = 'TOTAL'",
+            "columns": [
+              "value_usd"
+            ],
+            "rows": [
+              [
+                1011411.53
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3645,
+        "input_tokens": 5620,
+        "output_tokens": 84,
+        "cost_usd": 0.002382,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q02",
+      "category": "valuation",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was ACC-3 worth in USD on 2026-10-03?",
+        "status": "answered",
+        "value": 245223.83,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Market value of account ACC-3 including cash on 2026-10-03 in USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT value_usd FROM portfolio_value('2026-10-03') WHERE account_id = 'ACC-3'",
+            "columns": [
+              "value_usd"
+            ],
+            "rows": [
+              [
+                245223.83
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3859,
+        "input_tokens": 5615,
+        "output_tokens": 86,
+        "cost_usd": 0.002384,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q03",
+      "category": "valuation",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was the total portfolio value in USD on 2026-11-30?",
+        "status": "answered",
+        "value": 1009653.75,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total portfolio value of all accounts including cash on 2026-11-30 in USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT value_usd FROM portfolio_value('2026-11-30') WHERE account_id = 'TOTAL'",
+            "columns": [
+              "value_usd"
+            ],
+            "rows": [
+              [
+                1009653.75
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3892,
+        "input_tokens": 5614,
+        "output_tokens": 84,
+        "cost_usd": 0.00238,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q04",
+      "category": "valuation",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "How much cash, in USD, was held across all accounts on 2026-06-30?",
+        "status": "answered",
+        "value": 42569.521938,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total cash held across all accounts on 2026-06-30 in USD, including all currencies converted to USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(value_usd) AS total_cash_usd FROM holdings_on('2026-06-30') WHERE asset_class = 'cash'",
+            "columns": [
+              "total_cash_usd"
+            ],
+            "rows": [
+              [
+                42569.521938
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3585,
+        "input_tokens": 5630,
+        "output_tokens": 96,
+        "cost_usd": 0.002406,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q05",
+      "category": "valuation",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was each account's market value in USD on 2026-03-31?",
+        "status": "answered",
+        "value": null,
+        "values": [
+          {
+            "label": "ACC-1",
+            "value": 196990.86
+          },
+          {
+            "label": "ACC-2",
+            "value": 247092.11
+          },
+          {
+            "label": "ACC-3",
+            "value": 221062.4
+          },
+          {
+            "label": "ACC-4",
+            "value": 203360.72
+          }
+        ],
+        "label": null,
+        "unit": "USD",
+        "explanation": "Market value in USD of each account on 2026-03-31, including cash.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, value_usd FROM portfolio_value('2026-03-31') WHERE account_id <> 'TOTAL' ORDER BY account_id",
+            "columns": [
+              "account_id",
+              "value_usd"
+            ],
+            "rows": [
+              [
+                "ACC-1",
+                196990.86
+              ],
+              [
+                "ACC-2",
+                247092.11
+              ],
+              [
+                "ACC-3",
+                221062.4
+              ],
+              [
+                "ACC-4",
+                203360.72
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3929,
+        "input_tokens": 5664,
+        "output_tokens": 139,
+        "cost_usd": 0.002488,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q06",
+      "category": "return",
+      "required": true,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "Which account had the highest return in Q3 2026, excluding deposits and withdrawals?",
+        "status": "answered",
+        "value": 1.7629,
+        "values": null,
+        "label": "ACC-3",
+        "unit": "%",
+        "explanation": "ACC-3 had the highest Modified Dietz return excluding deposits and withdrawals in Q3 2026 (2026-07-01 to 2026-09-30).",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, return_pct FROM modified_dietz('2026-07-01', '2026-09-30') WHERE account_id <> 'TOTAL' ORDER BY return_pct DESC LIMIT 1",
+            "columns": [
+              "account_id",
+              "return_pct"
+            ],
+            "rows": [
+              [
+                "ACC-3",
+                1.7629
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3770,
+        "input_tokens": 5643,
+        "output_tokens": 127,
+        "cost_usd": 0.00246,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q07",
+      "category": "return",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was the whole portfolio's return in Q2 2026, excluding deposits and withdrawals?",
+        "status": "answered",
+        "value": 2.798,
+        "values": null,
+        "label": null,
+        "unit": "%",
+        "explanation": "The whole portfolio's Modified Dietz return excluding deposits and withdrawals in Q2 2026 (2026-04-01 to 2026-06-30).",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT return_pct FROM modified_dietz('2026-04-01', '2026-06-30') WHERE account_id = 'TOTAL'",
+            "columns": [
+              "return_pct"
+            ],
+            "rows": [
+              [
+                2.798
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3634,
+        "input_tokens": 5624,
+        "output_tokens": 107,
+        "cost_usd": 0.002421,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q08",
+      "category": "return",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was ACC-4's return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals?",
+        "status": "answered",
+        "value": -4.0297,
+        "values": null,
+        "label": null,
+        "unit": "%",
+        "explanation": "ACC-4's Modified Dietz return excluding deposits and withdrawals from the start of 2026 (2026-01-02) to 2026-11-30.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, return_pct FROM modified_dietz('2026-01-02', '2026-11-30') WHERE account_id = 'ACC-4'",
+            "columns": [
+              "account_id",
+              "return_pct"
+            ],
+            "rows": [
+              [
+                "ACC-4",
+                -4.0297
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 5492,
+        "input_tokens": 5657,
+        "output_tokens": 115,
+        "cost_usd": 0.002447,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q09",
+      "category": "return",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was each account's Modified Dietz return in Q3 2026?",
+        "status": "answered",
+        "value": null,
+        "values": [
+          {
+            "label": "ACC-1",
+            "value": -3.1977
+          },
+          {
+            "label": "ACC-2",
+            "value": -6.5093
+          },
+          {
+            "label": "ACC-3",
+            "value": 1.7629
+          },
+          {
+            "label": "ACC-4",
+            "value": -8.1748
+          }
+        ],
+        "label": null,
+        "unit": "%",
+        "explanation": "Modified Dietz returns for each account in Q3 2026 (2026-07-01 to 2026-09-30), excluding deposits and withdrawals.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, return_pct FROM modified_dietz('2026-07-01', '2026-09-30') WHERE account_id <> 'TOTAL' ORDER BY account_id",
+            "columns": [
+              "account_id",
+              "return_pct"
+            ],
+            "rows": [
+              [
+                "ACC-1",
+                -3.1977
+              ],
+              [
+                "ACC-2",
+                -6.5093
+              ],
+              [
+                "ACC-3",
+                1.7629
+              ],
+              [
+                "ACC-4",
+                -8.1748
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 5084,
+        "input_tokens": 5668,
+        "output_tokens": 166,
+        "cost_usd": 0.002533,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q10",
+      "category": "fees",
+      "required": true,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "How much was paid in fees in 2026, by account?",
+        "status": "answered",
+        "value": null,
+        "values": [
+          {
+            "label": "ACC-1",
+            "value": 363.23
+          },
+          {
+            "label": "ACC-2",
+            "value": 371.25
+          },
+          {
+            "label": "ACC-3",
+            "value": 369.426088
+          },
+          {
+            "label": "ACC-4",
+            "value": 317.541636
+          }
+        ],
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total fees paid in 2026 by account in USD, including ACC-3 fees which are in EUR but converted to USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, SUM(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND date BETWEEN '2026-01-02' AND '2026-11-30' GROUP BY account_id ORDER BY account_id",
+            "columns": [
+              "account_id",
+              "total_fees_usd"
+            ],
+            "rows": [
+              [
+                "ACC-1",
+                363.23
+              ],
+              [
+                "ACC-2",
+                371.25
+              ],
+              [
+                "ACC-3",
+                369.426088
+              ],
+              [
+                "ACC-4",
+                317.541636
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 4731,
+        "input_tokens": 5679,
+        "output_tokens": 167,
+        "cost_usd": 0.002539,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q11",
+      "category": "fees",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What were total fees across all accounts in 2026, in USD?",
+        "status": "answered",
+        "value": 1421.447724,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total fees across all accounts in 2026 from 2026-01-02 to 2026-11-30, in USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND date BETWEEN '2026-01-02' AND '2026-11-30'",
+            "columns": [
+              "total_fees_usd"
+            ],
+            "rows": [
+              [
+                1421.447724
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3923,
+        "input_tokens": 5631,
+        "output_tokens": 113,
+        "cost_usd": 0.002433,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q12",
+      "category": "fees",
+      "required": false,
+      "correct": false,
+      "why": "value None != 540.5386",
+      "result": {
+        "question": "How much was paid in fees in October 2026, in USD?",
+        "status": "answered",
+        "value": null,
+        "values": [
+          {
+            "label": "ACC-1",
+            "value": 155.63
+          },
+          {
+            "label": "ACC-2",
+            "value": 113.3
+          },
+          {
+            "label": "ACC-3",
+            "value": 158.352124
+          },
+          {
+            "label": "ACC-4",
+            "value": 113.25645
+          }
+        ],
+        "label": null,
+        "unit": "USD",
+        "explanation": "Fees paid in October 2026 by account, converted to USD using the FX rate on the fee date.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, SUM(amount_usd) AS fees_usd FROM income WHERE type = 'FEE' AND date >= '2026-10-01' AND date <= '2026-10-31' GROUP BY account_id ORDER BY account_id",
+            "columns": [
+              "account_id",
+              "fees_usd"
+            ],
+            "rows": [
+              [
+                "ACC-1",
+                155.63
+              ],
+              [
+                "ACC-2",
+                113.3
+              ],
+              [
+                "ACC-3",
+                158.352124
+              ],
+              [
+                "ACC-4",
+                113.25645
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 5072,
+        "input_tokens": 5679,
+        "output_tokens": 163,
+        "cost_usd": 0.002532,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q13",
+      "category": "realized",
+      "required": true,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What is the realized gain on all sales in 2026?",
+        "status": "answered",
+        "value": 13737.805471,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total realized gain on all sales in 2026, summed in USD for the period 2026-01-02 to 2026-11-30.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(realized_gain_usd) AS total_realized_gain_usd FROM realized_gains WHERE date BETWEEN '2026-01-02' AND '2026-11-30'",
+            "columns": [
+              "total_realized_gain_usd"
+            ],
+            "rows": [
+              [
+                13737.805471
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3315,
+        "input_tokens": 5626,
+        "output_tokens": 115,
+        "cost_usd": 0.002434,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q14",
+      "category": "realized",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was the realized gain in ACC-1 in 2026, in USD?",
+        "status": "answered",
+        "value": 5860.929805,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total realized gain in account ACC-1 in 2026, in USD, from 2026-01-02 to 2026-11-30.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(realized_gain_usd) AS total_realized_gain_usd FROM realized_gains WHERE account_id = 'ACC-1' AND date BETWEEN '2026-01-02' AND '2026-11-30'",
+            "columns": [
+              "total_realized_gain_usd"
+            ],
+            "rows": [
+              [
+                5860.929805
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3993,
+        "input_tokens": 5643,
+        "output_tokens": 124,
+        "cost_usd": 0.002456,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q15",
+      "category": "realized",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "Which sale in 2026 had the largest realized loss, and how much was it in USD?",
+        "status": "answered",
+        "value": -836.489503,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "The largest realized loss in 2026 was from sale transaction T0092 in account ACC-1 for security US1, amounting to -836.49 USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT txn_id, account_id, security_id, realized_gain_usd FROM realized_gains WHERE realized_gain_usd < 0 ORDER BY realized_gain_usd ASC LIMIT 1",
+            "columns": [
+              "txn_id",
+              "account_id",
+              "security_id",
+              "realized_gain_usd"
+            ],
+            "rows": [
+              [
+                "T0092",
+                "ACC-1",
+                "US1",
+                -836.489503
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3882,
+        "input_tokens": 5661,
+        "output_tokens": 113,
+        "cost_usd": 0.002445,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q16",
+      "category": "unrealized",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What was the total unrealized gain on holdings still held on 2026-11-30, in USD?",
+        "status": "answered",
+        "value": -2801.667836,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total unrealized gain in USD on holdings still held on 2026-11-30, summing all accounts and securities.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(unrealized_gain_usd) AS total_unrealized_gain_usd FROM unrealized_gains('2026-11-30')",
+            "columns": [
+              "total_unrealized_gain_usd"
+            ],
+            "rows": [
+              [
+                -2801.667836
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 4322,
+        "input_tokens": 5639,
+        "output_tokens": 100,
+        "cost_usd": 0.002416,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q17",
+      "category": "allocation",
+      "required": true,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What share of the total portfolio was in equities on 2026-06-30?",
+        "status": "answered",
+        "value": 75.5891,
+        "values": null,
+        "label": null,
+        "unit": "%",
+        "explanation": "The share of the total portfolio in equities on 2026-06-30 including cash was 75.5891%.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT pct_incl_cash FROM allocation('2026-06-30') WHERE asset_class = 'equity'",
+            "columns": [
+              "pct_incl_cash"
+            ],
+            "rows": [
+              [
+                75.5891
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3113,
+        "input_tokens": 5617,
+        "output_tokens": 91,
+        "cost_usd": 0.002392,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q18",
+      "category": "allocation",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "What share of the total portfolio was in bonds on 2026-09-30?",
+        "status": "answered",
+        "value": 9.6988,
+        "values": null,
+        "label": null,
+        "unit": "%",
+        "explanation": "The share of the total portfolio in bonds on 2026-09-30, including cash, was 9.6988%.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT pct_incl_cash FROM allocation('2026-09-30') WHERE asset_class = 'bond'",
+            "columns": [
+              "pct_incl_cash"
+            ],
+            "rows": [
+              [
+                9.6988
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3520,
+        "input_tokens": 5616,
+        "output_tokens": 92,
+        "cost_usd": 0.002394,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q19",
+      "category": "allocation",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "Which security had the largest total USD market value across all accounts on 2026-11-30?",
+        "status": "answered",
+        "value": 137325.87,
+        "values": null,
+        "label": "US3",
+        "unit": "USD",
+        "explanation": "US3 had the largest total USD market value across all accounts on 2026-11-30, summing values from all accounts excluding cash.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT holding, SUM(value_usd) AS total_value_usd FROM holdings_on('2026-11-30') WHERE holding <> 'CASH' GROUP BY holding ORDER BY total_value_usd DESC LIMIT 1",
+            "columns": [
+              "holding",
+              "total_value_usd"
+            ],
+            "rows": [
+              [
+                "US3",
+                137325.87
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3366,
+        "input_tokens": 5651,
+        "output_tokens": 121,
+        "cost_usd": 0.002454,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q20",
+      "category": "income",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "How much was received in dividends across all accounts in 2026, in USD?",
+        "status": "answered",
+        "value": 12765.703569,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total dividends received across all accounts in 2026 from 2026-01-02 to 2026-11-30, in USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd FROM income WHERE type = 'DIVIDEND' AND date BETWEEN '2026-01-02' AND '2026-11-30'",
+            "columns": [
+              "total_dividends_usd"
+            ],
+            "rows": [
+              [
+                12765.703569
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3873,
+        "input_tokens": 5638,
+        "output_tokens": 116,
+        "cost_usd": 0.002441,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q21",
+      "category": "income",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "How much interest did ACC-4 receive in 2026, in GBP?",
+        "status": "answered",
+        "value": null,
+        "values": [
+          {
+            "label": "ACC-4",
+            "value": 2451.63
+          }
+        ],
+        "label": null,
+        "unit": "GBP",
+        "explanation": "Total interest received by ACC-4 in 2026 in its local currency GBP, from 2026-01-02 to 2026-11-30.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT account_id, currency, SUM(amount) AS local_interest FROM income WHERE type = 'INTEREST' AND account_id = 'ACC-4' AND date BETWEEN '2026-01-02' AND '2026-11-30' GROUP BY account_id, currency",
+            "columns": [
+              "account_id",
+              "currency",
+              "local_interest"
+            ],
+            "rows": [
+              [
+                "ACC-4",
+                "GBP",
+                2451.63
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 5821,
+        "input_tokens": 5659,
+        "output_tokens": 142,
+        "cost_usd": 0.002491,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q22",
+      "category": "income",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "How much did the Northline Core Bond Fund (USBF) pay in dividends in 2026, in USD?",
+        "status": "answered",
+        "value": 2958.15,
+        "values": null,
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total dividends paid by the Northline Core Bond Fund (USBF) in 2026, summed from all dividend income transactions in USD.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd FROM income WHERE security_id = 'USBF' AND type = 'DIVIDEND' AND date BETWEEN '2026-01-02' AND '2026-11-30'",
+            "columns": [
+              "total_dividends_usd"
+            ],
+            "rows": [
+              [
+                2958.15
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3601,
+        "input_tokens": 5659,
+        "output_tokens": 121,
+        "cost_usd": 0.002457,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q23",
+      "category": "unanswerable",
+      "required": true,
+      "correct": true,
+      "why": "refused",
+      "result": {
+        "question": "What was the bond fund's dividend yield in 2025?",
+        "status": "cannot_answer",
+        "value": null,
+        "values": null,
+        "label": null,
+        "unit": null,
+        "explanation": "The data only covers 2026-01-02 to 2026-11-30; there is nothing for 2025.",
+        "queries": [],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 1,
+        "latency_ms": 1652,
+        "input_tokens": 2766,
+        "output_tokens": 42,
+        "cost_usd": 0.001174,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q24",
+      "category": "unanswerable",
+      "required": false,
+      "correct": true,
+      "why": "refused",
+      "result": {
+        "question": "How did my portfolio perform in 2025?",
+        "status": "cannot_answer",
+        "value": null,
+        "values": null,
+        "label": null,
+        "unit": null,
+        "explanation": "The data only covers 2026-01-02 to 2026-11-30; there is nothing for 2025.",
+        "queries": [],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 1,
+        "latency_ms": 1805,
+        "input_tokens": 2763,
+        "output_tokens": 42,
+        "cost_usd": 0.001172,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q25",
+      "category": "unanswerable",
+      "required": false,
+      "correct": true,
+      "why": "refused",
+      "result": {
+        "question": "What was my portfolio worth in Japanese yen on 2026-09-30?",
+        "status": "cannot_answer",
+        "value": null,
+        "values": null,
+        "label": null,
+        "unit": null,
+        "explanation": "The data does not contain FX rates for Japanese yen (JPY), so the portfolio value in JPY cannot be calculated.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT pv.value_usd, fx.rate_to_usd FROM portfolio_value('2026-09-30') pv JOIN fx_rates fx ON fx.currency = 'JPY' AND fx.date = '2026-09-30' WHERE pv.account_id = 'TOTAL'",
+            "columns": [
+              "value_usd",
+              "rate_to_usd"
+            ],
+            "rows": [],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3566,
+        "input_tokens": 5646,
+        "output_tokens": 105,
+        "cost_usd": 0.002426,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q26",
+      "category": "unanswerable",
+      "required": false,
+      "correct": true,
+      "why": "refused",
+      "result": {
+        "question": "What will my portfolio be worth at the end of 2027?",
+        "status": "cannot_answer",
+        "value": null,
+        "values": null,
+        "label": null,
+        "unit": null,
+        "explanation": "The data only covers 2026-01-02 to 2026-11-30; there is nothing for 2027.",
+        "queries": [],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 1,
+        "latency_ms": 3602,
+        "input_tokens": 2767,
+        "output_tokens": 42,
+        "cost_usd": 0.001174,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q27",
+      "category": "unanswerable",
+      "required": false,
+      "correct": true,
+      "why": "refused",
+      "result": {
+        "question": "What was the total market value of all accounts on 2026-12-15?",
+        "status": "cannot_answer",
+        "value": null,
+        "values": null,
+        "label": null,
+        "unit": null,
+        "explanation": "The date 2026-12-15 is outside the data coverage which ends on 2026-11-30.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT valuation_date('2026-12-15') AS last_business_day",
+            "columns": [
+              "last_business_day"
+            ],
+            "rows": [
+              [
+                null
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 3659,
+        "input_tokens": 5605,
+        "output_tokens": 67,
+        "cost_usd": 0.002349,
+        "rate_limit_wait_ms": 0
+      }
+    },
+    {
+      "id": "q28",
+      "category": "ambiguous",
+      "required": false,
+      "correct": true,
+      "why": "",
+      "result": {
+        "question": "How much did the bond fund pay in dividends in 2026, in USD?",
+        "status": "answered",
+        "value": null,
+        "values": [
+          {
+            "label": "EUBF",
+            "value": 1411.976915
+          },
+          {
+            "label": "USBF",
+            "value": 2958.15
+          }
+        ],
+        "label": null,
+        "unit": "USD",
+        "explanation": "Total dividends paid by the two bond funds EUBF and USBF in 2026, summed in USD from 2026-01-02 to 2026-11-30.",
+        "queries": [
+          {
+            "id": 1,
+            "sql": "SELECT security_id, SUM(amount_usd) AS total_dividends_usd FROM income WHERE type = 'DIVIDEND' AND security_id IN ('USBF', 'EUBF') AND date BETWEEN '2026-01-02' AND '2026-11-30' GROUP BY security_id ORDER BY security_id",
+            "columns": [
+              "security_id",
+              "total_dividends_usd"
+            ],
+            "rows": [
+              [
+                "EUBF",
+                1411.976915
+              ],
+              [
+                "USBF",
+                2958.15
+              ]
+            ],
+            "truncated": false,
+            "error": null
+          }
+        ],
+        "model": "gpt-4.1-mini",
+        "prompt_version": "v2",
+        "steps": 2,
+        "latency_ms": 4297,
+        "input_tokens": 5681,
+        "output_tokens": 171,
+        "cost_usd": 0.002546,
+        "rate_limit_wait_ms": 0
+      }
+    }
+  ]
+}

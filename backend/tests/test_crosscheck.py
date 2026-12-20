@@ -21,8 +21,8 @@ NUMBER_SQL = {
     "q13": "SELECT sum(realized_gain_usd) FROM realized_gains WHERE year(date) = 2026",
     "q14": "SELECT sum(realized_gain_usd) FROM realized_gains WHERE year(date) = 2026 AND account_id = 'ACC-1'",
     "q16": "SELECT sum(unrealized_gain_usd) FROM unrealized_gains('2026-11-30')",
-    "q17": "SELECT 100 * share_incl_cash FROM allocation('2026-06-30') WHERE asset_class = 'equity'",
-    "q18": "SELECT 100 * share_incl_cash FROM allocation('2026-09-30') WHERE asset_class = 'bond'",
+    "q17": "SELECT pct_incl_cash FROM allocation('2026-06-30') WHERE asset_class = 'equity'",
+    "q18": "SELECT pct_incl_cash FROM allocation('2026-09-30') WHERE asset_class = 'bond'",
     "q20": "SELECT sum(amount_usd) FROM income WHERE type = 'DIVIDEND' AND year(date) = 2026",
     "q21": "SELECT sum(amount) FROM income WHERE type = 'INTEREST' AND year(date) = 2026 AND account_id = 'ACC-4'",
     "q22": "SELECT sum(amount_usd) FROM income WHERE type = 'DIVIDEND' AND year(date) = 2026 AND security_id = 'USBF'",
@@ -37,7 +37,7 @@ TABLE_SQL = {
 LABEL_SQL = {
     "q06": "SELECT account_id, return_pct FROM modified_dietz('2026-07-01', '2026-09-30') "
            "WHERE account_id <> 'TOTAL' ORDER BY return_rate DESC LIMIT 1",
-    "q15": "SELECT txn_id || ' ' || account_id || ' ' || security_id, realized_gain_usd FROM realized_gains "
+    "q15": "SELECT txn_id, realized_gain_usd FROM realized_gains "
            "WHERE year(date) = 2026 ORDER BY realized_gain_usd LIMIT 1",
     "q19": "SELECT holding, sum(value_usd) FROM holdings_on('2026-11-30') WHERE asset_class <> 'cash' "
            "GROUP BY 1 ORDER BY 2 DESC LIMIT 1",

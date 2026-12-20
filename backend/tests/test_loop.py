@@ -26,7 +26,7 @@ def script(monkeypatch):
     def install(*steps):
         it = iter(steps)
 
-        def fake_completion(messages, **_):
+        def fake_completion(messages, **_kw):
             seen.append(list(messages))
             name, args = next(it)
             msg = FakeMessage(name, args, f"call_{len(seen)}")
@@ -89,3 +89,68 @@ def test_gives_up_after_repeated_bad_answers(script):
     script(("run_sql", {"query": TOTAL_SQL}), bad, bad, bad)
     r = loop.ask("Total?", model="fake")
     assert r.status == "error" and "number guard" in r.explanation
+
+
+def test_rate_limit_waits_then_retries(script, monkeypatch):
+    seen = script(("cannot_answer", {"reason": "x"}))
+    real = loop.litellm.completion
+    calls = {"n": 0}
+
+    def flaky(**kw):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise loop.litellm.RateLimitError("Rate limit reached. Please try again in 2.5s.",
+                                              llm_provider="groq", model="fake")
+        return real(**kw)
+
+    slept = []
+    monkeypatch.setattr(loop.litellm, "completion", flaky)
+    monkeypatch.setattr(loop.time, "sleep", slept.append)
+    r = loop.ask("x", model="fake")
+    assert r.status == "cannot_answer" and slept == [3.5] and len(seen) == 1
+    assert r.rate_limit_wait_ms == 3500 and r.latency_ms < 3500
+
+
+def test_rejected_tool_call_is_retried(script, monkeypatch):
+    seen = script(("cannot_answer", {"reason": "x"}))
+    real = loop.litellm.completion
+    calls = {"n": 0}
+
+    def flaky(**kw):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise loop.litellm.BadRequestError(
+                "GroqException - Tool call validation failed: attempted to call tool 'answer' which was not in "
+                "request.tools", llm_provider="groq", model="fake")
+        return real(**kw)
+
+    monkeypatch.setattr(loop.litellm, "completion", flaky)
+    r = loop.ask("x", model="fake")
+    assert r.status == "cannot_answer" and r.steps == 2
+    assert "run_sql, final_answer, cannot_answer" in seen[0][-1]["content"]
+
+
+@pytest.mark.parametrize("text,seconds", [
+    ("Please try again in 2.5s.", 2.5),
+    ("Please try again in 450ms.", 0.45),
+    ("Please try again in 1m30s", 90.0),
+    ("Please try again in 20h9m36s. Need more tokens?", 20 * 3600 + 9 * 60 + 36),
+    ("Rate limit reached.", None),
+])
+def test_retry_after_seconds(text, seconds):
+    got = loop.retry_after_seconds(text)
+    assert got is None if seconds is None else got == pytest.approx(seconds)
+
+
+def test_daily_quota_is_not_waited_out(script, monkeypatch):
+    script(("cannot_answer", {"reason": "x"}))
+
+    def exhausted(**kw):
+        raise loop.litellm.RateLimitError("Rate limit reached on requests per day (RPD): Limit 100, Used 100. "
+                                          "Please try again in 20h9m36s.", llm_provider="groq", model="fake")
+
+    slept = []
+    monkeypatch.setattr(loop.litellm, "completion", exhausted)
+    monkeypatch.setattr(loop.time, "sleep", slept.append)
+    r = loop.ask("x", model="fake")
+    assert r.status == "error" and "RateLimitError" in r.explanation and slept == []

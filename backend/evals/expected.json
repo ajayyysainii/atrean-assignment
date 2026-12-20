@@ -93,9 +93,12 @@
   },
   "q15": {
     "kind": "label",
-    "label": "T0092 ACC-1 US1",
+    "label": "T0092",
     "value": -836.489503,
-    "unit": "USD"
+    "unit": "USD",
+    "aliases": [
+      "US1"
+    ]
   },
   "q16": {
     "kind": "number",

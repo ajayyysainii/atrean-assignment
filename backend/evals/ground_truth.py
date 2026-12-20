@@ -9,7 +9,7 @@ so a bug in the semantic layer can't hide behind shared code.
 Answer shapes written to expected.json:
     {"kind": "number", "value": x, "unit": "USD" | "%" | "EUR" | ...}
     {"kind": "table",  "values": {label: x}, "unit": ..., "alt_values": {...}?}
-    {"kind": "label",  "label": "ACC-3", "value": x, "unit": ...}
+    {"kind": "label",  "label": "ACC-3", "value": x, "unit": ..., "aliases": [...]?}
     {"kind": "refuse", "reason": "..."}
 Percentages are in percent (1.76 means 1.76%).
 """
@@ -171,8 +171,11 @@ def table(values: dict, unit, alt_values: dict | None = None):
     return out
 
 
-def label(lbl, v, unit):
-    return {"kind": "label", "label": lbl, "value": round(float(v), 6), "unit": unit}
+def label(lbl, v, unit, aliases: list[str] | None = None):
+    out = {"kind": "label", "label": lbl, "value": round(float(v), 6), "unit": unit}
+    if aliases:
+        out["aliases"] = aliases  # other names that identify the same thing
+    return out
 
 
 def refuse(reason):
@@ -215,7 +218,7 @@ def compute(p: Portfolio) -> dict:
         "q12": number(p.txns("FEE", 2026, month=10).usd.sum(), "USD"),
         "q13": number(sales_2026.gain_usd.sum(), "USD"),
         "q14": number(sales_2026.query("account_id == 'ACC-1'").gain_usd.sum(), "USD"),
-        "q15": label(f"{worst.txn_id} {worst.account_id} {worst.security_id}", worst.gain_usd, "USD"),
+        "q15": label(worst.txn_id, worst.gain_usd, "USD", aliases=[worst.security_id]),
         "q16": number(p.unrealized("2026-11-30").gain_usd.sum(), "USD"),
         "q17": number(share(p, "2026-06-30", "equity"), "%"),
         "q18": number(share(p, "2026-09-30", "bond"), "%"),
