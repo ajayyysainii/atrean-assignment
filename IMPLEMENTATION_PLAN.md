@@ -36,7 +36,7 @@ Not used on purpose: LangChain/LlamaIndex (a hand-rolled loop is smaller and can
 | Config | Model | Provider | Prompt | Role |
 |---|---|---|---|---|
 | **A** | `gpt-4.1-mini` | OpenAI | v2 | Closed model, baseline |
-| **B** | `llama-3.3-70b-versatile` | Groq (free tier, OpenAI-compatible) | v2 | Open-source model (required) |
+| **B** | `groq/openai/gpt-oss-120b` | Groq (OpenAI-compatible) | v2 | Open-weight model (required). Replaces Llama 3.3 70B, which LiteLLM no longer lists for Groq |
 | C (optional) | `gpt-4.1-mini` | OpenAI | v1 | Prompt ablation, v1 vs v2 |
 | Fallback for B | `qwen2.5-coder:32b` | local Ollama | v2 | Only if Groq isn't available. Cost is $0 |
 
@@ -207,7 +207,7 @@ If time runs short, cut in this order: optional config C, `/schema`, the unreali
 | Risk | Mitigation |
 |---|---|
 | Average cost in pure SQL gets messy | Compute it in Python and register it as a DuckDB table (still code, not LLM) |
-| The open-source model calls tools badly | Groq Llama 3.3 70B supports tool calling. Keep tool schemas small. The fallback is Qwen-Coder through Ollama |
+| The open-source model calls tools badly | gpt-oss-120b on Groq supports tool calling. Keep tool schemas small. The fallback is Qwen-Coder through Ollama |
 | The LLM ignores the macros and writes raw SQL | Prompt v2 examples. The number guard catches invented numbers. The eval category accuracy shows where |
 | Ground truth and SQL agree but are both wrong | Hand-check one answer for the README. Unit-test Dietz against a hand-worked example |
 | API costs | gpt-4.1-mini and Groq are cheap or free. A full eval of 2 configs × 26 questions should cost under $1 |

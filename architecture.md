@@ -42,7 +42,7 @@ Hard rules from the brief:
 | Query engine | **DuckDB** (in-process) | Recommended by the brief; reads CSVs directly; has window functions, `ASOF JOIN` and macros |
 | LLM access | **LiteLLM** (OpenAI-compatible) | One client for both eval configurations; reports token usage and cost |
 | Model A (closed) | `gpt-4.1-mini` (or similar) | Strong at SQL, low cost |
-| Model B (open-source) | `Llama-3.3-70B` / `Qwen2.5-Coder-32B` via Groq / OpenRouter / Ollama | Meets the open-source requirement |
+| Model B (open-source) | `openai/gpt-oss-120b` (Apache-2.0 open weights) via Groq; fallback `qwen2.5-coder:32b` via Ollama | Meets the open-source requirement; supports tool calling; LiteLLM knows its price (Llama 3.3 70B is no longer in LiteLLM's Groq list) |
 | API | **FastAPI** + Uvicorn | Lightweight, typed with Pydantic |
 | Frontend | **React 19 + Vite + TypeScript** (already scaffolded in `frontend/`) | Required by the brief; minimal setup |
 | UI styling | Plain CSS | Keeps the UI small; no extra dependency |
