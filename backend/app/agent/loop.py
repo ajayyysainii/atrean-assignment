@@ -15,6 +15,7 @@ import litellm
 from pydantic import BaseModel
 
 from app import config
+from app.agent.exclusions import exclusion_note
 from app.agent.guards import check_numbers
 from app.agent.prompts import system_prompt
 from app.agent.tools import TOOLS, run_sql
@@ -129,14 +130,19 @@ class _Run:
         )
 
 
+def _cited(args: dict, queries: list[Query]) -> list[Query]:
+    """The successful queries an answer cites; all successful ones if it cites none of them."""
+    ok = {q.id: q for q in queries if q.error is None}
+    return [ok[i] for i in args.get("query_ids") or [] if i in ok] or list(ok.values())
+
+
 def _check_final(args: dict, queries: list[Query]) -> str | None:
     """Validate a final_answer. Returns an error to send back to the model, or None."""
     numbers = ([args["value"]] if args.get("value") is not None else []) + \
               [v["value"] for v in args.get("values") or []]
     if not numbers:
         return "final_answer needs `value` or `values`. If the data can't answer, call cannot_answer."
-    ok = {q.id: q for q in queries if q.error is None}
-    cited = [ok[i] for i in args.get("query_ids") or [] if i in ok] or list(ok.values())
+    cited = _cited(args, queries)
     if not cited:
         return "Run a query first; every number must come from a run_sql result."
     missing = check_numbers(numbers, [r for q in cited for r in q.rows])
@@ -209,8 +215,9 @@ def ask(question: str, model: str | None = None, prompt_version: str | None = No
             elif name == "final_answer":
                 error = _check_final(args, run.queries)
                 if error is None:
+                    note = exclusion_note([q.sql for q in _cited(args, run.queries)])
                     return run.result(
-                        "answered", args.get("explanation", ""),
+                        "answered", " ".join(filter(None, [args.get("explanation", ""), note])),
                         value=args.get("value"), values=args.get("values"),
                         label=args.get("label"), unit=args.get("unit"),
                     )

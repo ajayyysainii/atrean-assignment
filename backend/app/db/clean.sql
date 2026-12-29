@@ -13,24 +13,18 @@ FROM prices;
 COMMENT ON VIEW prices_clean IS
     'Daily closes in the security''s currency. GB1 converted from pence to pounds (÷100).';
 
--- D2: T0127 is a FEE in CHF on ACC-3 (a EUR account) and there is no CHF FX rate.
--- Assumption: the currency label is wrong and the amount is in the account currency.
+-- D2: a transaction can be in a currency with no FX rate (T0127, a FEE of 31.47 CHF on ACC-3).
+-- Keep the recorded currency and flag it. With no rate it has no USD or account-currency value,
+-- so signed_txns gives it NULL amounts and every converted total leaves it out.
 CREATE OR REPLACE VIEW transactions_clean AS
 SELECT
-    t.txn_id,
-    t.date,
-    t.account_id,
-    t.type,
-    t.security_id,
-    t.units,
-    t.amount,
-    a.currency AS currency,
+    t.*,
     CASE
-        WHEN t.currency <> a.currency
-        THEN 'Recorded in ' || t.currency || ' (no FX rate); treated as ' || a.currency
+        WHEN t.currency NOT IN (SELECT currency FROM fx_rates)
+        THEN t.txn_id || ' (' || t.date || ', ' || t.account_id || ' ' || t.type || ' '
+             || printf('%.2f', t.amount) || ' ' || t.currency || '): no FX rate, left out of converted totals'
     END AS note
-FROM transactions t
-JOIN accounts a USING (account_id);
+FROM transactions t;
 
 COMMENT ON VIEW transactions_clean IS
-    'Transactions; amount always positive, type gives direction. Currency is always the account currency (see note).';
+    'Transactions in their recorded currency; amount always positive, type gives direction. note is set when the currency has no FX rate.';

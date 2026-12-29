@@ -106,6 +106,15 @@ h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; }
 }
 .examples button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
 
+/* more test questions */
+.more { background: transparent; padding: 0; border: none; }
+.more > summary { font-size: 0.9rem; color: var(--muted); padding: 4px 0; }
+.more > summary::after { margin-left: 4px; }
+.more[open] > summary { margin-bottom: 8px; }
+.more__note { font-size: 0.85rem; margin-bottom: 14px; }
+.more__group + .more__group { margin-top: 16px; }
+h3 { margin: 0; }
+
 /* answer card */
 .card {
   padding: 22px 24px;

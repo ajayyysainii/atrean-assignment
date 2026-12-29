@@ -1,7 +1,7 @@
 """HTTP API for the web app.
 
 POST /ask       {"question": "..."} -> AgentResult (answer, explanation, SQL, rows, cost)
-GET  /examples  the brief's six required questions, for the UI's example chips
+GET  /examples  every eval question (id, question, category, required), for the UI's example lists
 GET  /health
 """
 
@@ -44,10 +44,17 @@ def ask_question(req: AskRequest) -> AgentResult:
     return ask(req.question.strip())
 
 
+class Example(BaseModel):
+    id: str
+    question: str
+    category: str
+    required: bool = False
+
+
 @app.get("/examples")
-def examples() -> list[str]:
-    questions = yaml.safe_load(QUESTIONS_FILE.read_text())
-    return [q["question"] for q in questions if q.get("required")]
+def examples() -> list[Example]:
+    return [Example(**{k: q[k] for k in Example.model_fields if k in q})
+            for q in yaml.safe_load(QUESTIONS_FILE.read_text())]
 
 
 @app.get("/health")

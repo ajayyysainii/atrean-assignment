@@ -34,9 +34,10 @@ def test_ask_validates_input(client, payload):
     assert client.post("/ask", json=payload).status_code == 422
 
 
-def test_examples_are_the_six_required_questions(client):
+def test_examples_list_every_eval_question(client):
     ex = client.get("/examples").json()
-    assert len(ex) == 6 and any("2026-09-30" in q for q in ex)
+    assert len(ex) == 28 and sum(q["required"] for q in ex) == 6
+    assert {"id", "question", "category", "required"} <= ex[0].keys()
 
 
 def test_health(client):

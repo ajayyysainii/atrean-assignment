@@ -95,22 +95,31 @@ def _build_trade_ledger(con: duckdb.DuckDBPyConnection) -> None:
     )
 
 
-def build(path: str = ":memory:", data_dir: Path = DATA_DIR) -> duckdb.DuckDBPyConnection:
+def build(path: str = ":memory:", data_dir: Path = DATA_DIR, placeholder_fx: bool = False) -> duckdb.DuckDBPyConnection:
+    """placeholder_fx gives currencies that have no FX rate a rate of 1. Its figures are wrong on
+    purpose: it only shows which queries depend on those currencies (see app/agent/exclusions.py)."""
     con = duckdb.connect(path)
     _load_csvs(con, data_dir)
+    if placeholder_fx:
+        con.execute("""
+            INSERT INTO fx_rates
+            SELECT c.currency, d.date, 1.0
+            FROM (SELECT DISTINCT currency FROM transactions WHERE currency NOT IN (SELECT currency FROM fx_rates)) c
+            CROSS JOIN (SELECT DISTINCT date FROM fx_rates) d
+        """)
     con.execute((SQL_DIR / "clean.sql").read_text())
     _build_trade_ledger(con)
     con.execute((SQL_DIR / "semantic.sql").read_text())
     return con
 
 
-@lru_cache(maxsize=1)
-def readonly_connection() -> duckdb.DuckDBPyConnection:
+@lru_cache(maxsize=2)
+def readonly_connection(placeholder_fx: bool = False) -> duckdb.DuckDBPyConnection:
     """The agent's connection: read-only file, no file/network access from SQL."""
     tmp = tempfile.mkdtemp(prefix="kestrel-")
     atexit.register(shutil.rmtree, tmp, ignore_errors=True)
     path = str(Path(tmp) / "portfolio.duckdb")
-    build(path).close()
+    build(path, placeholder_fx=placeholder_fx).close()
     return duckdb.connect(path, read_only=True, config={"enable_external_access": False})
 
 

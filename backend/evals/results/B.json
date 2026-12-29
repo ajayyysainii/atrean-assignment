@@ -3,8 +3,8 @@
   "model": "groq/openai/gpt-oss-120b",
   "prompt_version": "v2",
   "about": "open-weight model, prompt v2",
-  "run_at": "2026-12-20T21:16:11",
-  "commit": "25106c0+uncommitted",
+  "run_at": "2026-12-22T13:28:38",
+  "commit": "8200f61+uncommitted",
   "rows": [
     {
       "id": "q01",
@@ -75,10 +75,10 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 3,
-        "latency_ms": 1466,
-        "input_tokens": 11464,
-        "output_tokens": 242,
-        "cost_usd": 0.003955,
+        "latency_ms": 2736,
+        "input_tokens": 9580,
+        "output_tokens": 247,
+        "cost_usd": 0.003337,
         "rate_limit_wait_ms": 0
       }
     },
@@ -95,7 +95,7 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "ACC-3's total portfolio value (including cash) on 2026-10-03 in USD.",
+        "explanation": "Value of account ACC-3 in USD on 2026-10-03, including cash, as reported by portfolio_value macro.",
         "queries": [
           {
             "id": 1,
@@ -116,12 +116,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 4,
-        "latency_ms": 2174,
-        "input_tokens": 14052,
-        "output_tokens": 342,
-        "cost_usd": 0.00488,
-        "rate_limit_wait_ms": 36052
+        "steps": 3,
+        "latency_ms": 1281,
+        "input_tokens": 9769,
+        "output_tokens": 237,
+        "cost_usd": 0.003392,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -133,11 +133,11 @@
       "result": {
         "question": "What was the total portfolio value in USD on 2026-11-30?",
         "status": "answered",
-        "value": 1009653.75,
+        "value": 1009688.63,
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Total portfolio value across all accounts on 2026-11-30 in USD, including cash.",
+        "explanation": "Total portfolio value across all 4 accounts on 2026-11-30 in USD, including cash. Note: T0127 (2026-10-19, ACC-3 FEE 31.47 CHF): no FX rate, left out of converted totals.",
         "queries": [
           {
             "id": 1,
@@ -167,8 +167,8 @@
               [
                 "ACC-3",
                 "2026-11-30",
-                230005.9,
-                99243.37,
+                230040.78,
+                99278.25,
                 130762.54
               ],
               [
@@ -181,8 +181,8 @@
               [
                 "TOTAL",
                 "2026-11-30",
-                1009653.75,
-                439627.77,
+                1009688.63,
+                439662.65,
                 570025.98
               ]
             ],
@@ -192,40 +192,74 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 3,
-        "latency_ms": 1397,
-        "input_tokens": 10231,
-        "output_tokens": 270,
-        "cost_usd": 0.003568,
-        "rate_limit_wait_ms": 12552
+        "steps": 4,
+        "latency_ms": 2496,
+        "input_tokens": 13100,
+        "output_tokens": 396,
+        "cost_usd": 0.004604,
+        "rate_limit_wait_ms": 0
       }
     },
     {
       "id": "q04",
       "category": "valuation",
       "required": false,
-      "correct": false,
-      "why": "error: No answer after 8 steps.",
+      "correct": true,
+      "why": "",
       "result": {
         "question": "How much cash, in USD, was held across all accounts on 2026-06-30?",
-        "status": "error",
-        "value": null,
+        "status": "answered",
+        "value": 42569.52,
         "values": null,
         "label": null,
-        "unit": null,
-        "explanation": "No answer after 8 steps.",
+        "unit": "USD",
+        "explanation": "Total cash held across all four accounts on 2026-06-30, converted to USD, using the portfolio_value view.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT account_id, cash_usd FROM portfolio_value('2026-06-30') WHERE account_id = 'TOTAL'",
+            "sql": "SELECT * FROM portfolio_value('2026-06-30')",
             "columns": [
               "account_id",
-              "cash_usd"
+              "valuation_date",
+              "value_usd",
+              "cash_usd",
+              "securities_usd"
             ],
             "rows": [
               [
+                "ACC-1",
+                "2026-06-30",
+                215982.02,
+                7819.05,
+                208162.97
+              ],
+              [
+                "ACC-2",
+                "2026-06-30",
+                266149.56,
+                15216.1,
+                250933.46
+              ],
+              [
+                "ACC-3",
+                "2026-06-30",
+                203197.82,
+                9883.48,
+                193314.34
+              ],
+              [
+                "ACC-4",
+                "2026-06-30",
+                207477.25,
+                9650.9,
+                197826.36
+              ],
+              [
                 "TOTAL",
-                42569.52
+                "2026-06-30",
+                892806.65,
+                42569.52,
+                850237.13
               ]
             ],
             "truncated": false,
@@ -234,12 +268,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 8,
-        "latency_ms": 4041,
-        "input_tokens": 25287,
-        "output_tokens": 638,
-        "cost_usd": 0.008798,
-        "rate_limit_wait_ms": 104172
+        "steps": 4,
+        "latency_ms": 2366,
+        "input_tokens": 12944,
+        "output_tokens": 328,
+        "cost_usd": 0.004504,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -272,7 +306,7 @@
         ],
         "label": null,
         "unit": "USD",
-        "explanation": "Market value (including cash) of each account on 2026-03-31 in USD.",
+        "explanation": "Market value in USD for each account on 2026-03-31, including cash.",
         "queries": [
           {
             "id": 1,
@@ -305,12 +339,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 4,
-        "latency_ms": 2389,
-        "input_tokens": 14717,
-        "output_tokens": 601,
-        "cost_usd": 0.005283,
-        "rate_limit_wait_ms": 24150
+        "steps": 3,
+        "latency_ms": 2376,
+        "input_tokens": 9517,
+        "output_tokens": 421,
+        "cost_usd": 0.00344,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -326,7 +360,7 @@
         "values": null,
         "label": "ACC-3",
         "unit": "%",
-        "explanation": "Highest Modified Dietz return among accounts in Q3 2026 (2026-07-01 to 2026-09-30), excluding deposits and withdrawals.",
+        "explanation": "Highest Modified Dietz return among accounts for Q3 2026 (2026-07-01 to 2026-09-30), excluding deposits and withdrawals.",
         "queries": [
           {
             "id": 1,
@@ -360,27 +394,27 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 3,
-        "latency_ms": 1594,
-        "input_tokens": 10578,
-        "output_tokens": 353,
-        "cost_usd": 0.003741,
-        "rate_limit_wait_ms": 38385
+        "latency_ms": 1702,
+        "input_tokens": 9468,
+        "output_tokens": 352,
+        "cost_usd": 0.003374,
+        "rate_limit_wait_ms": 0
       }
     },
     {
       "id": "q07",
       "category": "return",
       "required": false,
-      "correct": false,
-      "why": "error: No answer after 8 steps.",
+      "correct": true,
+      "why": "",
       "result": {
         "question": "What was the whole portfolio's return in Q2 2026, excluding deposits and withdrawals?",
-        "status": "error",
-        "value": null,
+        "status": "answered",
+        "value": 2.798,
         "values": null,
         "label": null,
-        "unit": null,
-        "explanation": "No answer after 8 steps.",
+        "unit": "%",
+        "explanation": "Q2 2026 (2026-04-01 to 2026-06-30) Modified Dietz return for the whole portfolio, excluding deposits and withdrawals.",
         "queries": [
           {
             "id": 1,
@@ -401,32 +435,32 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 8,
-        "latency_ms": 4244,
-        "input_tokens": 20943,
-        "output_tokens": 535,
-        "cost_usd": 0.007291,
-        "rate_limit_wait_ms": 98297
+        "steps": 3,
+        "latency_ms": 1811,
+        "input_tokens": 9471,
+        "output_tokens": 381,
+        "cost_usd": 0.003396,
+        "rate_limit_wait_ms": 0
       }
     },
     {
       "id": "q08",
       "category": "return",
       "required": false,
-      "correct": false,
-      "why": "error: No answer after 8 steps.",
+      "correct": true,
+      "why": "",
       "result": {
         "question": "What was ACC-4's return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals?",
-        "status": "error",
-        "value": null,
+        "status": "answered",
+        "value": -4.0418,
         "values": null,
         "label": null,
-        "unit": null,
-        "explanation": "No answer after 8 steps.",
+        "unit": "%",
+        "explanation": "ACC-4's Modified Dietz return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT account_id, return_pct FROM modified_dietz('2026-01-01', '2026-11-30') WHERE account_id = 'ACC-4'",
+            "sql": "SELECT account_id, return_pct FROM modified_dietz('2026-01-01','2026-11-30') WHERE account_id = 'ACC-4'",
             "columns": [
               "account_id",
               "return_pct"
@@ -443,45 +477,28 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 8,
-        "latency_ms": 4832,
-        "input_tokens": 24753,
-        "output_tokens": 805,
-        "cost_usd": 0.00874,
-        "rate_limit_wait_ms": 78902
+        "steps": 3,
+        "latency_ms": 2507,
+        "input_tokens": 9752,
+        "output_tokens": 462,
+        "cost_usd": 0.003546,
+        "rate_limit_wait_ms": 0
       }
     },
     {
       "id": "q09",
       "category": "return",
       "required": false,
-      "correct": true,
-      "why": "",
+      "correct": false,
+      "why": "error: No answer after 8 steps.",
       "result": {
         "question": "What was each account's Modified Dietz return in Q3 2026?",
-        "status": "answered",
+        "status": "error",
         "value": null,
-        "values": [
-          {
-            "label": "ACC-1",
-            "value": -3.1977
-          },
-          {
-            "label": "ACC-2",
-            "value": -6.5093
-          },
-          {
-            "label": "ACC-3",
-            "value": 1.7629
-          },
-          {
-            "label": "ACC-4",
-            "value": -8.1748
-          }
-        ],
+        "values": null,
         "label": null,
-        "unit": "%",
-        "explanation": "Modified Dietz return for each account in Q3 2026 (2026-07-01 to 2026-09-30), excluding deposits and withdrawals.",
+        "unit": null,
+        "explanation": "No answer after 8 steps.",
         "queries": [
           {
             "id": 1,
@@ -514,12 +531,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 3,
-        "latency_ms": 1772,
-        "input_tokens": 10562,
-        "output_tokens": 498,
-        "cost_usd": 0.003839,
-        "rate_limit_wait_ms": 15402
+        "steps": 8,
+        "latency_ms": 7065,
+        "input_tokens": 24195,
+        "output_tokens": 1073,
+        "cost_usd": 0.008746,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -543,7 +560,7 @@
           },
           {
             "label": "ACC-3",
-            "value": 369.426088
+            "value": 334.714678
           },
           {
             "label": "ACC-4",
@@ -552,14 +569,14 @@
         ],
         "label": null,
         "unit": "USD",
-        "explanation": "Total fees paid in 2026 per account, summed from the income view (type='FEE') in USD.",
+        "explanation": "Sum of fee amounts in USD for each account for all of 2026 (year 2026) from the income view. Note: T0127 (2026-10-19, ACC-3 FEE 31.47 CHF): no FX rate, left out of converted totals.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT account_id, SUM(amount_usd) AS usd FROM income WHERE type = 'FEE' AND EXTRACT(year FROM date) = 2026 GROUP BY account_id ORDER BY account_id",
+            "sql": "SELECT account_id, SUM(amount_usd) AS usd_fees FROM income WHERE type = 'FEE' AND EXTRACT(year FROM date) = 2026 GROUP BY account_id ORDER BY account_id",
             "columns": [
               "account_id",
-              "usd"
+              "usd_fees"
             ],
             "rows": [
               [
@@ -572,7 +589,7 @@
               ],
               [
                 "ACC-3",
-                369.426088
+                334.714678
               ],
               [
                 "ACC-4",
@@ -585,38 +602,38 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 4,
-        "latency_ms": 2556,
-        "input_tokens": 14634,
-        "output_tokens": 646,
-        "cost_usd": 0.005288,
-        "rate_limit_wait_ms": 47467
+        "steps": 3,
+        "latency_ms": 2943,
+        "input_tokens": 10390,
+        "output_tokens": 476,
+        "cost_usd": 0.003767,
+        "rate_limit_wait_ms": 0
       }
     },
     {
       "id": "q11",
       "category": "fees",
       "required": false,
-      "correct": true,
-      "why": "",
+      "correct": false,
+      "why": "error: No answer after 8 steps.",
       "result": {
         "question": "What were total fees across all accounts in 2026, in USD?",
-        "status": "answered",
-        "value": 1421.447724,
+        "status": "error",
+        "value": null,
         "values": null,
         "label": null,
-        "unit": "USD",
-        "explanation": "Total fees across all accounts for the year 2026, summed in USD.",
+        "unit": null,
+        "explanation": "No answer after 8 steps.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT sum(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND year(date) = 2026",
+            "sql": "SELECT SUM(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND EXTRACT(YEAR FROM date) = 2026",
             "columns": [
               "total_fees_usd"
             ],
             "rows": [
               [
-                1421.447724
+                1386.736314
               ]
             ],
             "truncated": false,
@@ -625,38 +642,38 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 3,
-        "latency_ms": 1512,
-        "input_tokens": 10293,
-        "output_tokens": 323,
-        "cost_usd": 0.003626,
-        "rate_limit_wait_ms": 15170
+        "steps": 8,
+        "latency_ms": 5935,
+        "input_tokens": 25731,
+        "output_tokens": 611,
+        "cost_usd": 0.008925,
+        "rate_limit_wait_ms": 0
       }
     },
     {
       "id": "q12",
       "category": "fees",
       "required": false,
-      "correct": true,
-      "why": "",
+      "correct": false,
+      "why": "error: No answer after 8 steps.",
       "result": {
         "question": "How much was paid in fees in October 2026, in USD?",
-        "status": "answered",
-        "value": 540.538574,
+        "status": "error",
+        "value": null,
         "values": null,
         "label": null,
-        "unit": "USD",
-        "explanation": "Total fees paid in October 2026, summed in USD from the income view.",
+        "unit": null,
+        "explanation": "No answer after 8 steps.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT sum(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND date >= '2026-10-01' AND date <= '2026-10-31'",
+            "sql": "SELECT sum(amount_usd) AS usd_fees FROM income WHERE type = 'FEE' AND date >= '2026-10-01' AND date <= '2026-10-31'",
             "columns": [
-              "total_fees_usd"
+              "usd_fees"
             ],
             "rows": [
               [
-                540.538574
+                505.827164
               ]
             ],
             "truncated": false,
@@ -665,12 +682,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 4,
-        "latency_ms": 2046,
-        "input_tokens": 14561,
-        "output_tokens": 416,
-        "cost_usd": 0.0051,
-        "rate_limit_wait_ms": 25867
+        "steps": 8,
+        "latency_ms": 5400,
+        "input_tokens": 23465,
+        "output_tokens": 622,
+        "cost_usd": 0.008185,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -686,11 +703,11 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Total realized gain on all sales during 2026 (up to the last available date 2026-11-30) in USD.",
+        "explanation": "Sum of realized gains (USD) from all sales during 2026 (2026-01-01 to 2026-12-31).",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(realized_gain_usd) AS total_realized_gain_usd FROM realized_gains WHERE date >= '2026-01-01' AND date <= '2026-11-30'",
+            "sql": "SELECT SUM(realized_gain_usd) AS total_realized_gain_usd FROM realized_gains WHERE date >= '2026-01-01' AND date <= '2026-12-31'",
             "columns": [
               "total_realized_gain_usd"
             ],
@@ -705,12 +722,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 3,
-        "latency_ms": 2651,
-        "input_tokens": 11325,
-        "output_tokens": 368,
-        "cost_usd": 0.003999,
-        "rate_limit_wait_ms": 18505
+        "steps": 4,
+        "latency_ms": 2887,
+        "input_tokens": 12620,
+        "output_tokens": 393,
+        "cost_usd": 0.004444,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -726,7 +743,7 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Sum of realized gains for ACC-1 across all transactions in 2026, in USD.",
+        "explanation": "Sum of realized gains in USD for account ACC-1 for all dates in 2026.",
         "queries": [
           {
             "id": 1,
@@ -745,12 +762,12 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 4,
-        "latency_ms": 2307,
-        "input_tokens": 14617,
-        "output_tokens": 371,
-        "cost_usd": 0.005087,
-        "rate_limit_wait_ms": 29342
+        "steps": 3,
+        "latency_ms": 1767,
+        "input_tokens": 9357,
+        "output_tokens": 298,
+        "cost_usd": 0.003299,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -766,20 +783,24 @@
         "values": null,
         "label": "T0092",
         "unit": "USD",
-        "explanation": "The sale on 2026-08-17 (txn T0092) had the most negative realized_gain_usd, i.e., the largest realized loss, within the data range.",
+        "explanation": "The sale on 2026-08-17 (txn_id T0092) had the largest realized loss in 2026, with a loss of -836.489503 USD.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT txn_id, date, realized_gain_usd FROM realized_gains WHERE date >= '2026-01-01' AND date <= '2026-11-30' ORDER BY realized_gain_usd ASC LIMIT 1",
+            "sql": "SELECT txn_id, date, account_id, security_id, realized_gain_usd FROM realized_gains WHERE date >= '2026-01-01' AND date <= '2026-12-31' AND realized_gain_usd < 0 ORDER BY realized_gain_usd ASC LIMIT 1",
             "columns": [
               "txn_id",
               "date",
+              "account_id",
+              "security_id",
               "realized_gain_usd"
             ],
             "rows": [
               [
                 "T0092",
                 "2026-08-17",
+                "ACC-1",
+                "US1",
                 -836.489503
               ]
             ],
@@ -790,11 +811,11 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 3,
-        "latency_ms": 2389,
-        "input_tokens": 11342,
-        "output_tokens": 462,
-        "cost_usd": 0.004071,
-        "rate_limit_wait_ms": 93722
+        "latency_ms": 2670,
+        "input_tokens": 9718,
+        "output_tokens": 520,
+        "cost_usd": 0.003576,
+        "rate_limit_wait_ms": 0
       }
     },
     {
@@ -814,7 +835,7 @@
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT sum(unrealized_gain_usd) AS total_unrealized_gain_usd FROM unrealized_gains('2026-11-30')",
+            "sql": "SELECT SUM(unrealized_gain_usd) AS total_unrealized_gain_usd FROM unrealized_gains('2026-11-30');",
             "columns": [
               "total_unrealized_gain_usd"
             ],
@@ -830,10 +851,10 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 3,
-        "latency_ms": 1302,
-        "input_tokens": 10109,
-        "output_tokens": 372,
-        "cost_usd": 0.0036,
+        "latency_ms": 2629,
+        "input_tokens": 9483,
+        "output_tokens": 374,
+        "cost_usd": 0.003395,
         "rate_limit_wait_ms": 0
       }
     },
@@ -850,7 +871,7 @@
         "values": null,
         "label": null,
         "unit": "%",
-        "explanation": "Equity share of the total portfolio on 2026-06-30, including cash, using pct_incl_cash from allocation view.",
+        "explanation": "Equity share of the total portfolio (including cash) on 2026-06-30, using the allocation view.",
         "queries": [
           {
             "id": 1,
@@ -871,11 +892,11 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 5,
-        "latency_ms": 2369,
-        "input_tokens": 14511,
-        "output_tokens": 406,
-        "cost_usd": 0.005077,
+        "steps": 4,
+        "latency_ms": 2960,
+        "input_tokens": 12884,
+        "output_tokens": 456,
+        "cost_usd": 0.004575,
         "rate_limit_wait_ms": 0
       }
     },
@@ -892,7 +913,7 @@
         "values": null,
         "label": null,
         "unit": "%",
-        "explanation": "Bond allocation including cash on 2026-09-30, using allocation view's pct_incl_cash.",
+        "explanation": "Bond allocation (including cash) on 2026-09-30 as a percent of the total portfolio value.",
         "queries": [
           {
             "id": 1,
@@ -913,11 +934,11 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 5,
-        "latency_ms": 2402,
-        "input_tokens": 11257,
-        "output_tokens": 355,
-        "cost_usd": 0.003967,
+        "steps": 3,
+        "latency_ms": 2419,
+        "input_tokens": 9586,
+        "output_tokens": 460,
+        "cost_usd": 0.00349,
         "rate_limit_wait_ms": 0
       }
     },
@@ -925,16 +946,16 @@
       "id": "q19",
       "category": "allocation",
       "required": false,
-      "correct": true,
-      "why": "",
+      "correct": false,
+      "why": "label None is not 'US3'",
       "result": {
         "question": "Which security had the largest total USD market value across all accounts on 2026-11-30?",
         "status": "answered",
         "value": 137325.87,
         "values": null,
-        "label": "Foxglove Software (US3)",
+        "label": null,
         "unit": "USD",
-        "explanation": "Largest total USD market value across all accounts on 2026-11-30 (sum of value_usd per security, cash excluded).",
+        "explanation": "Largest total USD market value on 2026-11-30 across all accounts (sum of value_usd per security).",
         "queries": [
           {
             "id": 1,
@@ -951,31 +972,15 @@
             ],
             "truncated": false,
             "error": null
-          },
-          {
-            "id": 2,
-            "sql": "SELECT s.security_id, s.name FROM securities s WHERE s.security_id = 'US3'",
-            "columns": [
-              "security_id",
-              "name"
-            ],
-            "rows": [
-              [
-                "US3",
-                "Foxglove Software"
-              ]
-            ],
-            "truncated": false,
-            "error": null
           }
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 5,
-        "latency_ms": 2167,
-        "input_tokens": 18600,
-        "output_tokens": 768,
-        "cost_usd": 0.006683,
+        "steps": 3,
+        "latency_ms": 2765,
+        "input_tokens": 9718,
+        "output_tokens": 444,
+        "cost_usd": 0.003522,
         "rate_limit_wait_ms": 0
       }
     },
@@ -983,20 +988,20 @@
       "id": "q20",
       "category": "income",
       "required": false,
-      "correct": true,
-      "why": "",
+      "correct": false,
+      "why": "error: No answer after 8 steps.",
       "result": {
         "question": "How much was received in dividends across all accounts in 2026, in USD?",
-        "status": "answered",
-        "value": 12765.703569,
+        "status": "error",
+        "value": null,
         "values": null,
         "label": null,
-        "unit": "USD",
-        "explanation": "Sum of dividend income amounts in USD for all accounts for the year 2026.",
+        "unit": null,
+        "explanation": "No answer after 8 steps.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd FROM income WHERE type = 'DIVIDEND' AND EXTRACT(year FROM date) = 2026",
+            "sql": "SELECT sum(amount_usd) AS total_dividends_usd FROM income WHERE type = 'DIVIDEND' AND EXTRACT(YEAR FROM date) = 2026",
             "columns": [
               "total_dividends_usd"
             ],
@@ -1011,11 +1016,11 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 3,
-        "latency_ms": 1124,
-        "input_tokens": 8869,
-        "output_tokens": 255,
-        "cost_usd": 0.003108,
+        "steps": 8,
+        "latency_ms": 4850,
+        "input_tokens": 23556,
+        "output_tokens": 559,
+        "cost_usd": 0.00817,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1032,11 +1037,11 @@
         "values": null,
         "label": null,
         "unit": "GBP",
-        "explanation": "Sum of interest amounts (local currency) for ACC-4 in 2026, where the account currency is GBP.",
+        "explanation": "Sum of interest received by account ACC-4 in 2026, expressed in GBP (local currency).",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT sum(amount) AS total_gbp FROM income WHERE account_id = 'ACC-4' AND type = 'INTEREST' AND EXTRACT(year FROM date) = 2026",
+            "sql": "SELECT SUM(amount) AS total_gbp FROM income WHERE account_id = 'ACC-4' AND type = 'INTEREST' AND EXTRACT(year FROM date) = 2026 AND currency = 'GBP';",
             "columns": [
               "total_gbp"
             ],
@@ -1052,10 +1057,10 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 3,
-        "latency_ms": 1098,
-        "input_tokens": 11484,
-        "output_tokens": 296,
-        "cost_usd": 0.004,
+        "latency_ms": 2101,
+        "input_tokens": 9469,
+        "output_tokens": 340,
+        "cost_usd": 0.003366,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1072,27 +1077,11 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Total dividends paid by the Northline Core Bond Fund (USBF) in 2026, summed in USD.",
+        "explanation": "Sum of dividend payments for security USBF in 2026, using the income view which provides USD amounts.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT security_id, name FROM securities WHERE name ILIKE '%Northline Core Bond Fund%'",
-            "columns": [
-              "security_id",
-              "name"
-            ],
-            "rows": [
-              [
-                "USBF",
-                "Northline Core Bond Fund"
-              ]
-            ],
-            "truncated": false,
-            "error": null
-          },
-          {
-            "id": 2,
-            "sql": "SELECT sum(amount_usd) AS total_usd FROM income WHERE type = 'DIVIDEND' AND security_id = 'USBF' AND year(date) = 2026",
+            "sql": "SELECT sum(amount_usd) AS total_usd FROM income WHERE type = 'DIVIDEND' AND security_id = 'USBF' AND EXTRACT(year FROM date) = 2026",
             "columns": [
               "total_usd"
             ],
@@ -1107,11 +1096,11 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 4,
-        "latency_ms": 1286,
-        "input_tokens": 13920,
-        "output_tokens": 331,
-        "cost_usd": 0.004829,
+        "steps": 3,
+        "latency_ms": 1627,
+        "input_tokens": 9358,
+        "output_tokens": 296,
+        "cost_usd": 0.003298,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1133,10 +1122,10 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 1,
-        "latency_ms": 407,
-        "input_tokens": 4896,
-        "output_tokens": 123,
-        "cost_usd": 0.001703,
+        "latency_ms": 556,
+        "input_tokens": 2988,
+        "output_tokens": 119,
+        "cost_usd": 0.001071,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1158,10 +1147,10 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 1,
-        "latency_ms": 271,
-        "input_tokens": 4893,
-        "output_tokens": 91,
-        "cost_usd": 0.001679,
+        "latency_ms": 785,
+        "input_tokens": 2985,
+        "output_tokens": 88,
+        "cost_usd": 0.001048,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1178,35 +1167,15 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "Japanese yen (JPY) is not among the currencies with FX rates in the data, so the portfolio value cannot be expressed in JPY.",
+        "explanation": "The data does not contain an FX rate for Japanese yen (JPY) on 2026-09-30, so the portfolio value cannot be expressed in JPY.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT pv.value_usd / fx.rate_to_usd AS value_jpy\nFROM portfolio_value('2026-09-30') pv\nJOIN fx_rates fx ON fx.currency = 'JPY' AND fx.date = pv.valuation_date\nWHERE pv.account_id = 'TOTAL';",
+            "sql": "SELECT rate_to_usd FROM fx_rates WHERE currency = 'JPY' AND date = '2026-09-30'",
             "columns": [
-              "value_jpy"
+              "rate_to_usd"
             ],
             "rows": [],
-            "truncated": false,
-            "error": null
-          },
-          {
-            "id": 2,
-            "sql": "SELECT DISTINCT currency FROM fx_rates WHERE date = (SELECT MAX(date) FROM fx_rates);",
-            "columns": [
-              "currency"
-            ],
-            "rows": [
-              [
-                "USD"
-              ],
-              [
-                "GBP"
-              ],
-              [
-                "EUR"
-              ]
-            ],
             "truncated": false,
             "error": null
           }
@@ -1214,10 +1183,10 @@
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 4,
-        "latency_ms": 1551,
-        "input_tokens": 15367,
-        "output_tokens": 637,
-        "cost_usd": 0.005523,
+        "latency_ms": 3371,
+        "input_tokens": 13646,
+        "output_tokens": 686,
+        "cost_usd": 0.00499,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1234,15 +1203,15 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "The data only covers up to 2026-11-30; a future value for the end of 2027 cannot be answered.",
+        "explanation": "The data only covers up to 2026-11-30; a future date in 2027 cannot be answered.",
         "queries": [],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 1,
-        "latency_ms": 309,
-        "input_tokens": 4897,
-        "output_tokens": 110,
-        "cost_usd": 0.001694,
+        "latency_ms": 584,
+        "input_tokens": 2989,
+        "output_tokens": 108,
+        "cost_usd": 0.001063,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1259,15 +1228,15 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "The data only covers up to 2026-11-30; there is no information for 2026-12-15.",
+        "explanation": "The data only covers up to 2026-11-30; there is no market value for 2026-12-15.",
         "queries": [],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
         "steps": 1,
-        "latency_ms": 278,
-        "input_tokens": 4645,
-        "output_tokens": 94,
-        "cost_usd": 0.0016,
+        "latency_ms": 445,
+        "input_tokens": 2993,
+        "output_tokens": 111,
+        "cost_usd": 0.001066,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1275,61 +1244,26 @@
       "id": "q28",
       "category": "ambiguous",
       "required": false,
-      "correct": true,
-      "why": "",
+      "correct": false,
+      "why": "table values differ",
       "result": {
         "question": "How much did the bond fund pay in dividends in 2026, in USD?",
         "status": "answered",
-        "value": null,
-        "values": [
-          {
-            "label": "USBF",
-            "value": 2958.15
-          },
-          {
-            "label": "EUBF",
-            "value": 1411.976915
-          }
-        ],
+        "value": 4370.126915,
+        "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Sum of dividend income in USD for each bond fund (USBF and EUBF) during 2026, using the income view where type='DIVIDEND' and year(date)=2026.",
+        "explanation": "Sum of dividend income in USD for all bond fund securities in 2026.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT security_id, name FROM securities WHERE asset_class = 'bond'",
+            "sql": "SELECT SUM(i.amount_usd) AS total_usd\nFROM income i\nJOIN securities s ON i.security_id = s.security_id\nWHERE i.type = 'DIVIDEND'\n  AND EXTRACT(year FROM i.date) = 2026\n  AND s.asset_class = 'bond';",
             "columns": [
-              "security_id",
-              "name"
+              "total_usd"
             ],
             "rows": [
               [
-                "USBF",
-                "Northline Core Bond Fund"
-              ],
-              [
-                "EUBF",
-                "Aurelia Euro Bond Fund"
-              ]
-            ],
-            "truncated": false,
-            "error": null
-          },
-          {
-            "id": 2,
-            "sql": "SELECT security_id, sum(amount_usd) AS usd_total FROM income WHERE type = 'DIVIDEND' AND security_id IN ('USBF','EUBF') AND year(date) = 2026 GROUP BY security_id",
-            "columns": [
-              "security_id",
-              "usd_total"
-            ],
-            "rows": [
-              [
-                "USBF",
-                2958.15
-              ],
-              [
-                "EUBF",
-                1411.976915
+                4370.126915
               ]
             ],
             "truncated": false,
@@ -1338,11 +1272,11 @@
         ],
         "model": "groq/openai/gpt-oss-120b",
         "prompt_version": "v2",
-        "steps": 5,
-        "latency_ms": 1885,
-        "input_tokens": 20211,
-        "output_tokens": 674,
-        "cost_usd": 0.007148,
+        "steps": 4,
+        "latency_ms": 2090,
+        "input_tokens": 13179,
+        "output_tokens": 551,
+        "cost_usd": 0.00474,
         "rate_limit_wait_ms": 0
       }
     }

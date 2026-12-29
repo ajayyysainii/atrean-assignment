@@ -65,7 +65,7 @@ Files: `backend/app/db/loader.py`, `clean.sql`, `semantic.sql`.
 1. `loader.py`: `get_conn()` creates an in-memory DuckDB, loads the 5 CSVs with explicit types (`DATE`, `DECIMAL`), runs `clean.sql` then `semantic.sql`, and returns the connection. A second function gives a read-only cursor for the agent.
 2. `clean.sql`:
    - `prices_clean`: GB1 `close / 100` (D1).
-   - `transactions_clean`: T0127 currency forced to the account currency, with a `note` column (D2).
+   - `transactions_clean`: recorded currency kept; a `note` flags any currency with no FX rate, such as T0127 (D2).
 3. `semantic.sql`, built bottom-up and checked one view at a time:
    - `calendar`, which is the distinct dates in `prices`.
    - `signed_txns`: cash delta (+DEPOSIT/SELL/DIVIDEND/INTEREST, −WITHDRAWAL/BUY/FEE), unit delta (+BUY, −SELL), and the USD amount at that day's FX.
@@ -93,7 +93,7 @@ Files: `backend/evals/ground_truth.py`, `backend/tests/`.
      - cash reconciles;
      - value on the first deposit day equals the deposits;
      - GB1 T0046 values at its trade amount;
-     - T0127 is counted in ACC-3 fees.
+     - T0127 is flagged and left out of ACC-3's cash and USD fees.
    - `test_dietz.py`: the README's $50k example (V_start 100,000, deposit 50,000 on day 91 of 92, V_end 152,000) gives about 1.99%, against a naive 52%.
    - `test_crosscheck.py`: the SQL answers for the 6 required questions match `expected.json` to within 0.01. **This is the main proof that the numbers are right.**
 

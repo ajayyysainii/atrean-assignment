@@ -11,8 +11,11 @@
   },
   "q03": {
     "kind": "number",
-    "value": 1009653.748001,
-    "unit": "USD"
+    "value": 1009688.629349,
+    "unit": "USD",
+    "must_mention": [
+      "CHF"
+    ]
   },
   "q04": {
     "kind": "number",
@@ -60,26 +63,35 @@
     "values": {
       "ACC-1": 363.23,
       "ACC-2": 371.25,
-      "ACC-3": 369.426088,
+      "ACC-3": 334.714678,
       "ACC-4": 317.541636
     },
     "unit": "USD",
     "alt_values": {
       "ACC-1": 363.23,
       "ACC-2": 371.25,
-      "ACC-3": 341.97,
+      "ACC-3": 310.5,
       "ACC-4": 263.07
-    }
+    },
+    "must_mention": [
+      "CHF"
+    ]
   },
   "q11": {
     "kind": "number",
-    "value": 1421.447724,
-    "unit": "USD"
+    "value": 1386.736314,
+    "unit": "USD",
+    "must_mention": [
+      "CHF"
+    ]
   },
   "q12": {
     "kind": "number",
-    "value": 540.538574,
-    "unit": "USD"
+    "value": 505.827164,
+    "unit": "USD",
+    "must_mention": [
+      "CHF"
+    ]
   },
   "q13": {
     "kind": "number",

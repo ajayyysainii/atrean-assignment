@@ -171,3 +171,12 @@ def test_tool_choice_per_model(script, monkeypatch):
     monkeypatch.setattr(loop.litellm, "completion", spy)
     loop.ask("x", model="groq/openai/gpt-oss-120b")
     assert seen[-1] == "auto"
+
+
+def test_answer_flags_amount_without_fx_rate(script):
+    sql = "SELECT round(sum(amount_usd), 2) AS usd FROM income WHERE type = 'FEE' AND year(date) = 2026"
+    script(("run_sql", {"query": sql}),
+           ("final_answer", {"value": 1386.74, "unit": "USD", "explanation": "Total fees.", "query_ids": [1]}))
+    r = loop.ask("Fees?", model="fake")
+    assert r.status == "answered" and r.explanation.startswith("Total fees. Note: T0127")
+    assert "31.47 CHF" in r.explanation

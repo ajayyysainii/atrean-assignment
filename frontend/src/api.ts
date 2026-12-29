@@ -46,7 +46,10 @@ export const ask = (question: string) =>
     body: JSON.stringify({ question }),
   })
 
-export const getExamples = () => request<string[]>('/examples')
+// One eval question from backend/evals/questions.yaml.
+export type Example = { id: string; question: string; category: string; required: boolean }
+
+export const getExamples = () => request<Example[]>('/examples')
 
 // 1011411.53 + "USD" -> "$1,011,411.53";  1.7629 + "%" -> "1.76%"
 export function formatValue(value: number, unit: string | null): string {

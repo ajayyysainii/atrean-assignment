@@ -71,7 +71,7 @@ These go into the README (analysis item 4). Each one is handled **in one place**
 | # | Issue | Evidence | Assumption / handling |
 |---|---|---|---|
 | D1 | **GB1 prices are quoted in pence (GBX), not pounds.** | GB1 closes around 1,230–1,370 for the whole series, while BUY T0046 (7,247 units for £98,124.38) implies £13.54/unit, which equals that day's close of 1354 ÷ 100. Every other trade matches its close exactly. | Divide GB1 `close` by 100 in a cleaned `prices_clean` view. Without this, ACC-4 would be overvalued roughly 100× for GB1. |
-| D2 | **T0127 is a FEE of 31.47 in CHF on ACC-3, a EUR account**, and `fx_rates.csv` has no CHF. | Only transaction whose currency ≠ account currency. | Treat it as a 31.47 debit of ACC-3's cash and assume the label is a data-entry error and the amount is EUR (no CHF rate exists to convert it). Answers that include it say so. Impact ≈ $35, so it doesn't change any ranking. |
+| D2 | **T0127 is a FEE of 31.47 in CHF on ACC-3, a EUR account**, and `fx_rates.csv` has no CHF. | Only transaction whose currency ≠ account currency. | Keep it as CHF. With no rate it can't be converted, so it is left out of ACC-3's cash, returns and every converted total, and listed in `unconverted_txns`. Code adds a note to any answer whose figures it would change. The rule applies to any currency without a rate; relabelling it as EUR would change the number. |
 | D3 | **No 2025 data at all**, but a required question asks about 2025. | Zero 2025 rows. | Refuse via `cannot_answer`. |
 | D4 | **"The bond fund" is ambiguous**: there are two. | `USBF`, `EUBF`. | Answer for both and say so (or ask); never pick silently. |
 | D5 | **"Return" and "total portfolio" have several definitions.** | Brief. | See conventions in §5.1. |
@@ -111,7 +111,7 @@ We don't make the LLM derive positions, FX and returns from raw transactions. In
 
 **Raw tables**, loaded from the CSVs at startup: `accounts`, `securities`, `transactions`, `prices`, `fx_rates`.
 
-**Cleaned views** (fixing §3.1): `prices_clean` (GB1 ÷ 100), `transactions_clean` (T0127 treated as EUR, with a `note` column). The agent is told to use these, not the raw tables.
+**Cleaned views** (fixing §3.1): `prices_clean` (GB1 ÷ 100), `transactions_clean` (recorded currency kept, with a `note` on any that has no FX rate, such as T0127). The agent is told to use these, not the raw tables.
 
 **Semantic views and macros** (`semantic.sql`):
 
@@ -205,7 +205,7 @@ Expected behaviour for the 6 required questions:
 |---|---|
 | Total market value of all accounts in USD on 2026-09-30 | Number (USD, incl. cash); per-account breakdown in rows |
 | Highest return in Q3 2026, excluding deposits and withdrawals | Account id + Modified Dietz %; all four accounts in rows |
-| Fees paid in 2026, by account | Table by account (native + USD); notes T0127 |
+| Fees paid in 2026, by account | Table by account (USD); notes that T0127 (31.47 CHF) is left out |
 | Realized gain on all sales in 2026 | Number in USD; one row per SELL (7 sales) |
 | Share of the portfolio in equities on 2026-06-30 | Percentage, denominator incl. cash (stated) |
 | Bond fund's dividend yield in 2025 | **Refuse**: no 2025 data (also notes two bond funds) |
@@ -222,7 +222,7 @@ Further coverage:
 ### 5.6 Tests (`backend/tests/`)
 
 - Semantic-layer tests: positions never go negative, cash reconciles to the CSV, and `portfolio_value` on the first deposit day equals the deposits.
-- Data-cleaning tests: GB1 BUY T0046 values at its trade amount after the ÷100 fix; T0127 is included in ACC-3 fees.
+- Data-cleaning tests: GB1 BUY T0046 values at its trade amount after the ÷100 fix; T0127 is flagged and left out of ACC-3's cash and USD fees.
 - `modified_dietz` is checked against a hand-worked example. The same example is the README's $50k-deposit scenario.
 - SQL guard tests reject `DROP`/`INSERT`/`ATTACH`/multi-statement queries.
 - Number-guard tests: accept a value from the rows; reject an invented or LLM-summed value.
@@ -294,7 +294,7 @@ The project isn't a git repo yet: `git init` first, then commit after each miles
 ## 11. Key design decisions and trade-offs
 
 - **The semantic layer comes before free-form SQL.** The finance logic (FX, average cost, Modified Dietz) is written once, tested, and reused by the agent. The LLM picks the right view and filters, which makes its job much easier and less error-prone. The trade-off is less flexibility for unusual questions; cleaned raw tables are still exposed for those.
-- **Fix data issues once, visibly.** The GB1 pence fix and the CHF fee assumption live in `clean.sql`, not in prompts, so every answer is consistent and the assumption is easy to change in the live session.
+- **Fix data issues once, visibly.** The GB1 pence fix and the rule for currencies without an FX rate live in the SQL layer, not in prompts, so every answer is consistent. The note about left-out amounts is added in code too, because the models applied a prompt rule only some of the time.
 - **Use a hand-rolled agent loop, not a framework.** It's fewer moving parts, easier to explain, and easy to change live without AI tools.
 - **Use a number guard.** It enforces "no arithmetic in the LLM" in code, rather than relying only on the prompt.
 - **Refuse explicitly** through a dedicated tool. The coverage dates are in the prompt, so refusals are deliberate and the evals can score them.

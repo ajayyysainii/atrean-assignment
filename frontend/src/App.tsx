@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { ask, getExamples, type AgentResult } from './api'
+import { ask, getExamples, type AgentResult, type Example } from './api'
 import { AnswerCard } from './components/AnswerCard'
+import { Examples } from './components/Examples'
 import { SqlPanel } from './components/SqlPanel'
 
 export default function App() {
   const [question, setQuestion] = useState('')
-  const [examples, setExamples] = useState<string[]>([])
+  const [examples, setExamples] = useState<Example[]>([])
   const [result, setResult] = useState<AgentResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -61,16 +62,7 @@ export default function App() {
       </form>
 
       {examples.length > 0 && (
-        <section aria-labelledby="examples-title">
-          <h2 id="examples-title" className="eyebrow">Try a question from the brief</h2>
-          <ul className="examples">
-            {examples.map((ex) => (
-              <li key={ex}>
-                <button type="button" onClick={() => void submit(ex)} disabled={loading}>{ex}</button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Examples examples={examples} onPick={(q) => void submit(q)} disabled={loading} />
       )}
 
       {loading && (

@@ -33,17 +33,30 @@ CREATE OR REPLACE MACRO valuation_date(d) AS (
 CREATE OR REPLACE VIEW signed_txns AS
 SELECT
     t.*,
-    CASE WHEN t.type IN ('DEPOSIT', 'SELL', 'DIVIDEND', 'INTEREST') THEN t.amount ELSE -t.amount END
+    CASE WHEN t.type IN ('DEPOSIT', 'SELL', 'DIVIDEND', 'INTEREST') THEN 1 ELSE -1 END
+        * CASE WHEN fx.rate_to_usd IS NULL THEN NULL             -- no rate: cannot be converted
+               WHEN t.currency = a.currency THEN t.amount
+               ELSE t.amount * fx.rate_to_usd / afx.rate_to_usd END
         AS cash_delta,
     CASE t.type WHEN 'BUY' THEN t.units WHEN 'SELL' THEN -t.units ELSE 0 END AS unit_delta,
     fx.rate_to_usd AS fx_rate,
     t.amount * fx.rate_to_usd AS amount_usd
 FROM transactions_clean t
 ASOF LEFT JOIN fx_rates fx
-    ON fx.currency = t.currency AND fx.date <= t.date;
+    ON fx.currency = t.currency AND fx.date <= t.date
+JOIN accounts a ON a.account_id = t.account_id
+ASOF LEFT JOIN fx_rates afx
+    ON afx.currency = a.currency AND afx.date <= t.date;
 
 COMMENT ON VIEW signed_txns IS
-    'transactions_clean + cash_delta (signed, account currency), unit_delta (signed), fx_rate and amount_usd (positive) on the transaction date.';
+    'transactions_clean + cash_delta (signed, account currency), unit_delta (signed), fx_rate and amount_usd (positive) on the transaction date. cash_delta, fx_rate and amount_usd are NULL when the currency has no FX rate.';
+
+CREATE OR REPLACE VIEW unconverted_txns AS
+SELECT txn_id, date, account_id, type, amount, currency, note
+FROM signed_txns WHERE fx_rate IS NULL;
+
+COMMENT ON VIEW unconverted_txns IS
+    'Transactions whose currency has no FX rate. They are left out of cash, values, returns and every USD total.';
 
 ------------------------------------------------------------------------------
 -- Positions, cash and values per business day
@@ -77,7 +90,7 @@ FROM accounts a
 CROSS JOIN calendar c
 LEFT JOIN moves m ON m.account_id = a.account_id AND m.date = c.date;
 
-COMMENT ON VIEW daily_cash IS 'Cash balance per (date, account), end of day, in the account currency.';
+COMMENT ON VIEW daily_cash IS 'Cash balance per (date, account), end of day, in the account currency. Leaves out unconverted_txns.';
 
 CREATE OR REPLACE VIEW daily_values AS
 SELECT
@@ -153,7 +166,7 @@ FROM signed_txns
 WHERE type IN ('DIVIDEND', 'INTEREST', 'FEE');
 
 COMMENT ON VIEW income IS
-    'DIVIDEND, INTEREST (cash received) and FEE (cash charged). amount and amount_usd are positive; type gives direction.';
+    'DIVIDEND, INTEREST (cash received) and FEE (cash charged). amount and amount_usd are positive; type gives direction. amount is in the row''s own currency, so group by currency when summing it. amount_usd is NULL (left out of sums) when the currency has no FX rate; note says so.';
 
 CREATE OR REPLACE VIEW realized_gains AS
 SELECT

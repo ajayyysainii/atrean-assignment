@@ -10,8 +10,9 @@ This folder contains the AI prompt log for **Kestrel · Ask My Portfolio** — t
 | Date | 2026-12-20 |
 | Prompts | Pre-work + 9 phase prompts + 4 recurring control prompts |
 | Git commits | `3600473` → `25106c0` |
-| Automated tests | **115 passing** (`make test`, zero API calls) |
+| Automated tests | **124 passing** (`make test`, zero API calls) |
 | Eval results | Config A (`gpt-4.1-mini`, v2): **27/28 (6/6 required)** · Config B (`gpt-oss-120b`, open-weight, on Groq): **25/28 (6/6 required)** · Config C (`gpt-4.1-mini`, v1): **27/28 (6/6 required)** |
+| Latest eval (2026-12-22, after the CHF correction) | A **28/28** · B **22/28** · C **27/28** (6/6 required for all three) |
 
 The full text of every prompt, and what each one produced, is in [conversation.md](conversation.md).
 
@@ -42,6 +43,7 @@ All issues below surfaced during development, live runs, or testing:
 | ~20s startup lag on first request; UI badge showed `"1 rows"` | LiteLLM fetching remote cost map from GitHub on import; pluralization oversight | Pinned bundled cost map in `backend/app/__init__.py`; fixed `SqlPanel.tsx` pluralization | 106 tests + browser E2E checks across value, table, refusal, and Saturday dates |
 | Partial Config B run lost when Groq hit 100 req/day quota | Runner only saved at end of run and retried multi-hour daily waits | Saved results after each question; detected multi-hour quota waits (`20h9m36s`) and stopped cleanly; added `--resume` | 8 new `test_run_eval.py` tests (**114 passing**) |
 | gpt-oss failed q01–q03 with "model did not call a tool", using 5 calls each | Forcing a tool call (`tool_choice="required"`) made Groq reject gpt-oss's plain-text replies outright | Stopped the run to save quota; measured on q01 that `"auto"` answers in 3 calls; switched only gpt-oss models to `"auto"`, so the loop's own reminder handles text replies; reran B from scratch | 1 new loop test (**115 passing**); B 25/28, resumed once after a Groq limit |
+| Fee `T0127` (CHF) had been counted as EUR (my correction, 2026-12-22) | The first fix relabelled a currency that has no FX rate, which changes the number | Kept as CHF, left out of converted totals and flagged by code (`exclusions.py`); a prompt rule alone was followed in only 1 of 8 answers | SQL and pandas agree on all 28 questions; **124 passing** |
 
 ## Verification guardrails (not trusting the model's math)
 

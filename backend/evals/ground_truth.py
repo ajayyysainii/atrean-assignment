@@ -12,6 +12,7 @@ Answer shapes written to expected.json:
     {"kind": "label",  "label": "ACC-3", "value": x, "unit": ..., "aliases": [...]?}
     {"kind": "refuse", "reason": "..."}
 Percentages are in percent (1.76 means 1.76%).
+An optional "must_mention": ["CHF"] lists currencies left out for lack of an FX rate; the answer has to say so.
 """
 
 import json
@@ -24,7 +25,6 @@ HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE.parents[1] / "takehome-A-data"
 INFLOWS = {"DEPOSIT", "SELL", "DIVIDEND", "INTEREST"}  # everything else takes cash out
 TS = pd.Timestamp
-
 
 class Portfolio:
     def __init__(self, data_dir: Path = DATA_DIR):
@@ -39,11 +39,7 @@ class Portfolio:
 
         # D1: GB1 is quoted in pence.
         prices.loc[prices.security_id == "GB1", "close"] /= 100
-        # D2: every transaction is in its account's currency (T0127 says CHF; no CHF rate exists).
         self.acct_ccy = accounts.set_index("account_id").currency
-        tx["currency"] = tx.account_id.map(self.acct_ccy)
-
-        tx["signed_cash"] = np.where(tx.type.isin(INFLOWS), tx.amount, -tx.amount)
         tx["signed_units"] = np.select(
             [tx.type == "BUY", tx.type == "SELL"], [tx.units, -tx.units], 0.0
         )
@@ -53,10 +49,18 @@ class Portfolio:
         self.days = self.px.index
         self.tx["fx"] = [self.fx_rate(c, d) for c, d in zip(self.tx.currency, self.tx.date)]
         self.tx["usd"] = self.tx.amount * self.tx.fx
+        # D2: a currency with no FX rate (T0127, CHF) can't be converted. fx and usd are NaN, which
+        # pandas sums skip, and the amount is left out of the account's cash too.
+        self.unconverted = self.tx[self.tx.fx.isna()]
+        own = self.tx.account_id.map(self.acct_ccy)
+        own_fx = np.array([self.fx_rate(c, d) for c, d in zip(own, self.tx.date)])
+        local = self.tx.amount.where(self.tx.currency == own, self.tx.usd / own_fx)
+        self.tx["signed_cash"] = np.where(self.tx.type.isin(INFLOWS), local, -local)
 
     # --- basics -------------------------------------------------------------
     def fx_rate(self, ccy: str, d) -> float:
-        return float(self.fx[ccy].asof(TS(d)))
+        """USD per unit of ccy on date d; NaN if the data has no rate for it."""
+        return float(self.fx[ccy].asof(TS(d))) if ccy in self.fx.columns else float("nan")
 
     def bday(self, d):
         """Last business day on or before d, or None if d is outside the data."""
@@ -178,6 +182,13 @@ def label(lbl, v, unit, aliases: list[str] | None = None):
     return out
 
 
+def flagged(answer: dict, p: Portfolio, start, end, type_=None) -> dict:
+    """Require the answer to name each currency left out of it (no FX rate) between two dates."""
+    u = p.unconverted
+    u = u[(u.date >= TS(start)) & (u.date <= TS(end)) & ((u.type == type_) if type_ else True)]
+    return {**answer, "must_mention": sorted(set(u.currency))} if len(u) else answer
+
+
 def refuse(reason):
     return {"kind": "refuse", "reason": reason}
 
@@ -193,7 +204,9 @@ def compute(p: Portfolio) -> dict:
     assert 2025 not in years, "2025 data appeared; revisit the refusal questions"
     assert "JPY" not in p.fx.columns
 
-    fees_2026 = p.txns("FEE", 2026).groupby("account_id")
+    fees = p.txns("FEE", 2026)
+    fees_2026 = fees[fees.usd.notna()].groupby("account_id")
+    year = ("2026-01-01", "2026-12-31")
     sales_2026, _ = p.average_cost()
     sales_2026 = sales_2026[sales_2026.date.dt.year == 2026]
     worst = sales_2026.loc[sales_2026.gain_usd.idxmin()]
@@ -206,16 +219,17 @@ def compute(p: Portfolio) -> dict:
     return {
         "q01": number(p.values("2026-09-30").sum(), "USD"),
         "q02": number(p.values("2026-10-03")["ACC-3"], "USD"),
-        "q03": number(p.values("2026-11-30").sum(), "USD"),
+        "q03": flagged(number(p.values("2026-11-30").sum(), "USD"), p, "2026-01-01", "2026-11-30"),
         "q04": number(p.holdings("2026-06-30").query("holding == 'CASH'").value_usd.sum(), "USD"),
         "q05": table(p.values("2026-03-31").to_dict(), "USD"),
         "q06": label(q3_accounts.return_pct.idxmax(), q3_accounts.return_pct.max(), "%"),
         "q07": number(p.modified_dietz("2026-04-01", "2026-06-30").at["TOTAL", "return_pct"], "%"),
         "q08": number(p.modified_dietz("2026-01-01", "2026-11-30").at["ACC-4", "return_pct"], "%"),
         "q09": table(q3_accounts.return_pct.to_dict(), "%"),
-        "q10": table(fees_2026.usd.sum().to_dict(), "USD", alt_values=fees_2026.amount.sum().to_dict()),
-        "q11": number(p.txns("FEE", 2026).usd.sum(), "USD"),
-        "q12": number(p.txns("FEE", 2026, month=10).usd.sum(), "USD"),
+        "q10": flagged(table(fees_2026.usd.sum().to_dict(), "USD", alt_values=fees_2026.amount.sum().to_dict()),
+                       p, *year, "FEE"),
+        "q11": flagged(number(fees.usd.sum(), "USD"), p, *year, "FEE"),
+        "q12": flagged(number(p.txns("FEE", 2026, month=10).usd.sum(), "USD"), p, "2026-10-01", "2026-10-31", "FEE"),
         "q13": number(sales_2026.gain_usd.sum(), "USD"),
         "q14": number(sales_2026.query("account_id == 'ACC-1'").gain_usd.sum(), "USD"),
         "q15": label(worst.txn_id, worst.gain_usd, "USD", aliases=[worst.security_id]),

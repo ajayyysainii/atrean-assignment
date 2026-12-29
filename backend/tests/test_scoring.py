@@ -40,3 +40,10 @@ REF = {"kind": "refuse", "reason": "no 2025"}
 ])
 def test_score(exp, result, ok):
     assert score(exp, result, Q)[0] is ok
+
+
+def test_excluded_currency_must_be_flagged():
+    exp = {**NUM, "must_mention": ["CHF"]}
+    assert score(exp, ans(value=1011411.53, explanation="Excludes a 31.47 CHF fee (no FX rate)."), Q)[0]
+    ok, why = score(exp, ans(value=1011411.53, explanation="Total."), Q)
+    assert not ok and "CHF" in why

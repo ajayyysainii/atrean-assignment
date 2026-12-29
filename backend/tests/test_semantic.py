@@ -1,8 +1,13 @@
 """Invariants of the semantic layer on the real data."""
 
+import shutil
+
 import duckdb
 import pytest
 
+from app.config import DATA_DIR
+from app.db.loader import build
+from evals.ground_truth import Portfolio
 from tests.conftest import scalar
 
 
@@ -12,11 +17,12 @@ def test_positions_and_cash_never_negative(con):
 
 
 def test_cash_reconciles_with_raw_transactions(con):
-    # Final cash = sum of signed amounts straight from the raw table.
+    # Final cash = sum of signed amounts straight from the raw table, except those with no FX rate.
     rows = con.execute("""
         SELECT c.account_id, c.cash,
                (SELECT sum(CASE WHEN type IN ('DEPOSIT','SELL','DIVIDEND','INTEREST') THEN amount ELSE -amount END)
-                FROM transactions t WHERE t.account_id = c.account_id) AS raw
+                FROM transactions t WHERE t.account_id = c.account_id
+                  AND t.currency IN (SELECT currency FROM fx_rates)) AS raw
         FROM daily_cash c WHERE date = (SELECT max(date) FROM calendar)
     """).fetchall()
     for acc, cash, raw in rows:
@@ -33,9 +39,32 @@ def test_gb1_priced_in_pounds(con):
     assert v == pytest.approx(98_124.38, abs=0.01)
 
 
-def test_chf_fee_counted_as_eur(con):
-    row = con.execute("SELECT currency, amount, note FROM income WHERE txn_id = 'T0127'").fetchone()
-    assert row[0] == "EUR" and row[1] == 31.47 and "CHF" in row[2]
+def test_fee_without_fx_rate_is_flagged_not_converted(con):
+    row = con.execute("SELECT currency, amount, amount_usd, note FROM income WHERE txn_id = 'T0127'").fetchone()
+    assert row[:3] == ("CHF", 31.47, None) and "31.47 CHF" in row[3] and "no FX rate" in row[3]
+    assert con.execute("SELECT txn_id FROM unconverted_txns").fetchall() == [("T0127",)]
+
+
+def test_fee_without_fx_rate_leaves_cash_unchanged(con):
+    before, after = [scalar(con, f"SELECT cash FROM daily_cash WHERE account_id = 'ACC-3' AND date = '{d}'")
+                     for d in ("2026-10-16", "2026-10-19")]
+    others = scalar(con, "SELECT coalesce(sum(cash_delta), 0) FROM signed_txns "
+                         "WHERE account_id = 'ACC-3' AND date = '2026-10-19' AND txn_id <> 'T0127'")
+    assert after == pytest.approx(before + others)
+
+
+def test_foreign_currency_with_a_rate_is_converted(tmp_path):
+    # Not in the real data: a USD fee on the EUR account must reduce cash by its EUR value.
+    shutil.copytree(DATA_DIR, tmp_path / "d")
+    f = tmp_path / "d" / "transactions.csv"
+    f.write_text(f.read_text().replace("31.47,CHF", "31.47,USD"))
+    con = build(data_dir=tmp_path / "d")
+    delta, rate = con.execute("""SELECT cash_delta, (SELECT rate_to_usd FROM fx_rates
+        WHERE currency = 'EUR' AND date = '2026-10-19') FROM signed_txns WHERE txn_id = 'T0127'""").fetchone()
+    assert delta == pytest.approx(-31.47 / rate)
+    p = Portfolio(tmp_path / "d")
+    assert p.tx.set_index("txn_id").signed_cash["T0127"] == pytest.approx(delta)
+    assert con.execute("SELECT * FROM unconverted_txns").fetchall() == [] and p.unconverted.empty
 
 
 def test_weekend_uses_previous_business_day(con):

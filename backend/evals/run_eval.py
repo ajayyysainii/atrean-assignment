@@ -60,7 +60,17 @@ def _match_table(got: list[dict], want: dict[str, float], tol) -> bool:
 
 
 def score(expected: dict, result: dict, question: dict) -> tuple[bool, str]:
-    """(correct, short reason). Refusals are correct only when a refusal is expected."""
+    """(correct, short reason). The figure must match, and so must any required flag:
+    an amount left out for lack of an FX rate has to be named in the explanation."""
+    ok, why = _score_value(expected, result, question)
+    missing = [m for m in expected.get("must_mention", []) if m not in (result.get("explanation") or "")]
+    if ok and missing:
+        return False, f"right figure, but doesn't flag the excluded {', '.join(missing)} amount"
+    return ok, why
+
+
+def _score_value(expected: dict, result: dict, question: dict) -> tuple[bool, str]:
+    """Refusals are correct only when a refusal is expected."""
     kind, status = expected["kind"], result["status"]
     if kind == "refuse":
         return status == "cannot_answer", "refused" if status == "cannot_answer" else f"expected refusal, got {status}"

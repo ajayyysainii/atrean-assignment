@@ -3,8 +3,8 @@
   "model": "gpt-4.1-mini",
   "prompt_version": "v1",
   "about": "closed model, minimal prompt v1",
-  "run_at": "2026-12-20T19:11:57",
-  "commit": "b30368d+uncommitted",
+  "run_at": "2026-12-22T13:30:44",
+  "commit": "8200f61+uncommitted",
   "rows": [
     {
       "id": "q01",
@@ -39,10 +39,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 2805,
-        "input_tokens": 3462,
+        "latency_ms": 4149,
+        "input_tokens": 3712,
         "output_tokens": 83,
-        "cost_usd": 0.001518,
+        "cost_usd": 0.001618,
         "rate_limit_wait_ms": 0
       }
     },
@@ -79,10 +79,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3093,
-        "input_tokens": 3457,
+        "latency_ms": 3581,
+        "input_tokens": 3707,
         "output_tokens": 83,
-        "cost_usd": 0.001516,
+        "cost_usd": 0.001616,
         "rate_limit_wait_ms": 0
       }
     },
@@ -95,21 +95,21 @@
       "result": {
         "question": "What was the total portfolio value in USD on 2026-11-30?",
         "status": "answered",
-        "value": 1009653.75,
+        "value": 1009688.63,
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "The total portfolio value in USD on 2026-11-30.",
+        "explanation": "The total portfolio value in USD on 2026-11-30. Note: T0127 (2026-10-19, ACC-3 FEE 31.47 CHF): no FX rate, left out of converted totals.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT value_usd FROM portfolio_value('2026-11-30') WHERE account_id = 'TOTAL'",
+            "sql": "SELECT value_usd FROM portfolio_value('2026-11-30') WHERE account_id = 'TOTAL';",
             "columns": [
               "value_usd"
             ],
             "rows": [
               [
-                1009653.75
+                1009688.63
               ]
             ],
             "truncated": false,
@@ -119,10 +119,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3108,
-        "input_tokens": 3456,
+        "latency_ms": 4171,
+        "input_tokens": 3706,
         "output_tokens": 80,
-        "cost_usd": 0.00151,
+        "cost_usd": 0.00161,
         "rate_limit_wait_ms": 0
       }
     },
@@ -143,7 +143,7 @@
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(value_usd) AS total_cash_usd FROM daily_values WHERE date = '2026-06-30' AND asset_class = 'cash';",
+            "sql": "SELECT SUM(value_usd) AS total_cash_usd FROM daily_values WHERE date = '2026-06-30' AND holding = 'CASH'",
             "columns": [
               "total_cash_usd"
             ],
@@ -159,10 +159,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3174,
-        "input_tokens": 3475,
+        "latency_ms": 5444,
+        "input_tokens": 3725,
         "output_tokens": 92,
-        "cost_usd": 0.001537,
+        "cost_usd": 0.001637,
         "rate_limit_wait_ms": 0
       }
     },
@@ -230,10 +230,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3578,
-        "input_tokens": 3507,
+        "latency_ms": 4832,
+        "input_tokens": 3757,
         "output_tokens": 137,
-        "cost_usd": 0.001622,
+        "cost_usd": 0.001722,
         "rate_limit_wait_ms": 0
       }
     },
@@ -250,11 +250,11 @@
         "values": null,
         "label": "ACC-3",
         "unit": "%",
-        "explanation": "Account ACC-3 had the highest return of 1.7629% in Q3 2026, excluding deposits and withdrawals, based on the Modified Dietz method from 2026-07-01 to 2026-09-30.",
+        "explanation": "Account ACC-3 had the highest return of 1.7629% in Q3 2026, excluding deposits and withdrawals, measured by the Modified Dietz method from 2026-07-01 to 2026-09-30.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT * FROM modified_dietz('2026-07-01', '2026-09-30') WHERE account_id <> 'TOTAL' ORDER BY return_pct DESC LIMIT 1;",
+            "sql": "SELECT * FROM modified_dietz('2026-07-01', '2026-09-30') ORDER BY return_pct DESC LIMIT 1;",
             "columns": [
               "account_id",
               "v_start_date",
@@ -290,10 +290,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 4240,
-        "input_tokens": 3585,
-        "output_tokens": 138,
-        "cost_usd": 0.001655,
+        "latency_ms": 6136,
+        "input_tokens": 3828,
+        "output_tokens": 131,
+        "cost_usd": 0.001741,
         "rate_limit_wait_ms": 0
       }
     },
@@ -310,7 +310,7 @@
         "values": null,
         "label": null,
         "unit": "%",
-        "explanation": "The whole portfolio's return in Q2 2026, excluding deposits and withdrawals, was 2.798% based on the Modified Dietz method from 2026-04-01 to 2026-06-30.",
+        "explanation": "The whole portfolio's return in Q2 2026, excluding deposits and withdrawals, was 2.798% based on the modified Dietz method from 2026-04-01 to 2026-06-30.",
         "queries": [
           {
             "id": 1,
@@ -350,10 +350,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3383,
-        "input_tokens": 3573,
+        "latency_ms": 5810,
+        "input_tokens": 3823,
         "output_tokens": 118,
-        "cost_usd": 0.001618,
+        "cost_usd": 0.001718,
         "rate_limit_wait_ms": 0
       }
     },
@@ -366,15 +366,15 @@
       "result": {
         "question": "What was ACC-4's return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals?",
         "status": "answered",
-        "value": -4.0418,
+        "value": -4.0297,
         "values": null,
         "label": null,
         "unit": "%",
-        "explanation": "ACC-4's return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals, was -4.0418%. The calculation uses the Modified Dietz method over the period 2026-01-01 to 2026-11-30.",
+        "explanation": "ACC-4's return from the start of 2026 to 2026-11-30, excluding deposits and withdrawals, was -4.03%. The calculation uses the Modified Dietz method for this period.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT * FROM modified_dietz('2026-01-01', '2026-11-30') WHERE account_id = 'ACC-4'",
+            "sql": "SELECT * FROM modified_dietz('2026-01-02', '2026-11-30') WHERE account_id = 'ACC-4';",
             "columns": [
               "account_id",
               "v_start_date",
@@ -391,16 +391,16 @@
             "rows": [
               [
                 "ACC-4",
-                "2025-12-31",
+                "2026-01-01",
                 "2026-11-30",
-                334,
+                333,
                 0.0,
                 228905.01,
                 237240.78,
-                206239.91,
+                206859.25,
                 -8335.77,
-                -0.040418,
-                -4.0418
+                -0.040297,
+                -4.0297
               ]
             ],
             "truncated": false,
@@ -410,10 +410,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 4181,
-        "input_tokens": 3597,
-        "output_tokens": 135,
-        "cost_usd": 0.001655,
+        "latency_ms": 11208,
+        "input_tokens": 3847,
+        "output_tokens": 119,
+        "cost_usd": 0.001729,
         "rate_limit_wait_ms": 0
       }
     },
@@ -539,10 +539,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3857,
-        "input_tokens": 3833,
+        "latency_ms": 12274,
+        "input_tokens": 4083,
         "output_tokens": 158,
-        "cost_usd": 0.001786,
+        "cost_usd": 0.001886,
         "rate_limit_wait_ms": 0
       }
     },
@@ -567,16 +567,16 @@
           },
           {
             "label": "ACC-3",
-            "value": 369.426
+            "value": 334.714678
           },
           {
             "label": "ACC-4",
-            "value": 317.542
+            "value": 317.541636
           }
         ],
         "label": null,
         "unit": "USD",
-        "explanation": "Total fees paid in 2026 by account, summed from income records of type 'FEE' within the year 2026.",
+        "explanation": "Total fees paid in 2026 by account, summed from income data with type 'FEE' and converted to USD. Note: T0127 (2026-10-19, ACC-3 FEE 31.47 CHF): no FX rate, left out of converted totals.",
         "queries": [
           {
             "id": 1,
@@ -596,7 +596,7 @@
               ],
               [
                 "ACC-3",
-                369.426088
+                334.714678
               ],
               [
                 "ACC-4",
@@ -610,10 +610,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 4277,
-        "input_tokens": 3524,
+        "latency_ms": 5778,
+        "input_tokens": 3774,
         "output_tokens": 169,
-        "cost_usd": 0.00168,
+        "cost_usd": 0.00178,
         "rate_limit_wait_ms": 0
       }
     },
@@ -626,21 +626,21 @@
       "result": {
         "question": "What were total fees across all accounts in 2026, in USD?",
         "status": "answered",
-        "value": 1421.447724,
+        "value": 1386.736314,
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Total fees across all accounts in 2026 in USD.",
+        "explanation": "Total fees across all accounts in 2026 in USD, summed from the income table for type 'FEE' within the year 2026. Note: T0127 (2026-10-19, ACC-3 FEE 31.47 CHF): no FX rate, left out of converted totals.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND date BETWEEN '2026-01-01' AND '2026-12-31'",
+            "sql": "SELECT SUM(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND date >= '2026-01-01' AND date <= '2026-12-31'",
             "columns": [
               "total_fees_usd"
             ],
             "rows": [
               [
-                1421.447724
+                1386.736314
               ]
             ],
             "truncated": false,
@@ -650,10 +650,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3190,
-        "input_tokens": 3473,
-        "output_tokens": 96,
-        "cost_usd": 0.001543,
+        "latency_ms": 4733,
+        "input_tokens": 3725,
+        "output_tokens": 116,
+        "cost_usd": 0.001676,
         "rate_limit_wait_ms": 0
       }
     },
@@ -666,21 +666,21 @@
       "result": {
         "question": "How much was paid in fees in October 2026, in USD?",
         "status": "answered",
-        "value": 540.538574,
+        "value": 505.827164,
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "The total fees paid in October 2026 in USD, summed from the income table for type 'FEE' within the date range 2026-10-01 to 2026-10-31.",
+        "explanation": "Total fees paid in October 2026 in USD, summed from the income table where type is 'FEE' and date is in October 2026. Note: T0127 (2026-10-19, ACC-3 FEE 31.47 CHF): no FX rate, left out of converted totals.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(amount_usd) AS total_fees_usd FROM income WHERE type = 'FEE' AND date >= '2026-10-01' AND date <= '2026-10-31'",
+            "sql": "SELECT SUM(amount_usd) AS total_fees_usd\nFROM income\nWHERE type = 'FEE'\nAND date >= '2026-10-01' AND date <= '2026-10-31';",
             "columns": [
               "total_fees_usd"
             ],
             "rows": [
               [
-                540.538574
+                505.827164
               ]
             ],
             "truncated": false,
@@ -690,10 +690,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3525,
-        "input_tokens": 3474,
-        "output_tokens": 128,
-        "cost_usd": 0.001594,
+        "latency_ms": 4481,
+        "input_tokens": 3727,
+        "output_tokens": 120,
+        "cost_usd": 0.001683,
         "rate_limit_wait_ms": 0
       }
     },
@@ -710,7 +710,7 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "The realized gain on all sales in 2026 is the sum of realized_gain_usd from the realized_gains table for the year 2026.",
+        "explanation": "The realized gain on all sales in 2026 is the sum of realized_gain_usd from the realized_gains view for the year 2026.",
         "queries": [
           {
             "id": 1,
@@ -730,10 +730,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3762,
-        "input_tokens": 3470,
+        "latency_ms": 3883,
+        "input_tokens": 3720,
         "output_tokens": 115,
-        "cost_usd": 0.001572,
+        "cost_usd": 0.001672,
         "rate_limit_wait_ms": 0
       }
     },
@@ -750,16 +750,18 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "The realized gain in account ACC-1 in 2026 in USD was calculated by summing all realized gains in the realized_gains view for the year 2026.",
+        "explanation": "The realized gain in account ACC-1 in 2026, summed from all realized gains in that year, is 5860.93 USD.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(realized_gain_usd) AS total_realized_gain_usd FROM realized_gains WHERE account_id = 'ACC-1' AND date >= '2026-01-01' AND date <= '2026-12-31';",
+            "sql": "SELECT account_id, SUM(realized_gain_usd) AS total_realized_gain_usd\nFROM realized_gains\nWHERE account_id = 'ACC-1'\n  AND date >= '2026-01-01' AND date <= '2026-12-31'\nGROUP BY account_id;",
             "columns": [
+              "account_id",
               "total_realized_gain_usd"
             ],
             "rows": [
               [
+                "ACC-1",
                 5860.929805
               ]
             ],
@@ -770,10 +772,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 4032,
-        "input_tokens": 3487,
-        "output_tokens": 128,
-        "cost_usd": 0.0016,
+        "latency_ms": 6522,
+        "input_tokens": 3759,
+        "output_tokens": 136,
+        "cost_usd": 0.001721,
         "rate_limit_wait_ms": 0
       }
     },
@@ -818,10 +820,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3715,
-        "input_tokens": 3517,
-        "output_tokens": 128,
-        "cost_usd": 0.001612,
+        "latency_ms": 4565,
+        "input_tokens": 3767,
+        "output_tokens": 124,
+        "cost_usd": 0.001705,
         "rate_limit_wait_ms": 0
       }
     },
@@ -858,10 +860,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 5749,
-        "input_tokens": 3481,
+        "latency_ms": 5328,
+        "input_tokens": 3731,
         "output_tokens": 115,
-        "cost_usd": 0.001576,
+        "cost_usd": 0.001676,
         "rate_limit_wait_ms": 0
       }
     },
@@ -878,11 +880,11 @@
         "values": null,
         "label": null,
         "unit": "%",
-        "explanation": "The share of the total portfolio in equities on 2026-06-30 was 75.5891%. This is the percentage including cash in the portfolio allocation data for that date.",
+        "explanation": "The share of the total portfolio in equities on 2026-06-30 was 75.5891%. This is the percentage including cash from the allocation view for that date.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT pct_incl_cash FROM allocation('2026-06-30') WHERE asset_class = 'equity';",
+            "sql": "SELECT pct_incl_cash FROM allocation(DATE '2026-06-30') WHERE asset_class = 'equity';",
             "columns": [
               "pct_incl_cash"
             ],
@@ -898,10 +900,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 5092,
-        "input_tokens": 3459,
-        "output_tokens": 103,
-        "cost_usd": 0.001548,
+        "latency_ms": 4441,
+        "input_tokens": 3711,
+        "output_tokens": 104,
+        "cost_usd": 0.001651,
         "rate_limit_wait_ms": 0
       }
     },
@@ -938,10 +940,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 2984,
-        "input_tokens": 3458,
+        "latency_ms": 4767,
+        "input_tokens": 3708,
         "output_tokens": 88,
-        "cost_usd": 0.001524,
+        "cost_usd": 0.001624,
         "rate_limit_wait_ms": 0
       }
     },
@@ -980,10 +982,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3457,
-        "input_tokens": 3494,
+        "latency_ms": 6340,
+        "input_tokens": 3744,
         "output_tokens": 128,
-        "cost_usd": 0.001602,
+        "cost_usd": 0.001702,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1000,7 +1002,7 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "Total dividends received across all accounts in 2026 in USD.",
+        "explanation": "Total dividends received across all accounts in 2026 in USD, summed from the income table for type DIVIDEND within the year 2026.",
         "queries": [
           {
             "id": 1,
@@ -1020,10 +1022,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3169,
-        "input_tokens": 3482,
-        "output_tokens": 101,
-        "cost_usd": 0.001554,
+        "latency_ms": 4620,
+        "input_tokens": 3732,
+        "output_tokens": 118,
+        "cost_usd": 0.001682,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1040,11 +1042,11 @@
         "values": null,
         "label": null,
         "unit": "GBP",
-        "explanation": "The total interest received by account ACC-4 in 2026 in GBP is 2451.63 GBP, based on income records for INTEREST type transactions in GBP currency within the year 2026.",
+        "explanation": "Total interest received by account ACC-4 in 2026 in GBP.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(amount) AS total_interest_gbp FROM income WHERE account_id = 'ACC-4' AND type = 'INTEREST' AND date >= '2026-01-01' AND date <= '2026-12-31' AND currency = 'GBP';",
+            "sql": "SELECT SUM(amount) AS total_interest_gbp FROM income WHERE account_id = 'ACC-4' AND type = 'INTEREST' AND currency = 'GBP' AND date >= '2026-01-01' AND date <= '2026-12-31';",
             "columns": [
               "total_interest_gbp"
             ],
@@ -1060,10 +1062,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 3669,
-        "input_tokens": 3487,
-        "output_tokens": 139,
-        "cost_usd": 0.001617,
+        "latency_ms": 4289,
+        "input_tokens": 3737,
+        "output_tokens": 112,
+        "cost_usd": 0.001674,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1080,11 +1082,11 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "The Northline Core Bond Fund (USBF) paid a total of 2958.15 USD in dividends during the year 2026, based on the income data for dividends in that year.",
+        "explanation": "The Northline Core Bond Fund (USBF) paid a total of 2958.15 USD in dividends during the year 2026.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd\nFROM income\nWHERE security_id = 'USBF'\n  AND type = 'DIVIDEND'\n  AND date BETWEEN '2026-01-01' AND '2026-12-31';",
+            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd FROM income WHERE security_id = 'USBF' AND type = 'DIVIDEND' AND date BETWEEN '2026-01-01' AND '2026-12-31';",
             "columns": [
               "total_dividends_usd"
             ],
@@ -1100,10 +1102,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 5228,
-        "input_tokens": 3507,
-        "output_tokens": 139,
-        "cost_usd": 0.001625,
+        "latency_ms": 4086,
+        "input_tokens": 3751,
+        "output_tokens": 122,
+        "cost_usd": 0.001696,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1120,15 +1122,15 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "The data covers only from 2026-01-02 to 2026-11-30, so 2025 data is not available.",
+        "explanation": "The data covers only from 2026-01-02 to 2026-11-30, so it cannot answer questions about 2025.",
         "queries": [],
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 1,
-        "latency_ms": 1702,
-        "input_tokens": 1687,
-        "output_tokens": 44,
-        "cost_usd": 0.000745,
+        "latency_ms": 1829,
+        "input_tokens": 1812,
+        "output_tokens": 45,
+        "cost_usd": 0.000797,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1145,15 +1147,15 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "The data covers only from 2026-01-02 to 2026-11-30, so portfolio performance in 2025 cannot be answered.",
+        "explanation": "The data covers only from 2026-01-02 to 2026-11-30, so performance in 2025 cannot be answered.",
         "queries": [],
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 1,
-        "latency_ms": 1544,
-        "input_tokens": 1684,
-        "output_tokens": 46,
-        "cost_usd": 0.000747,
+        "latency_ms": 1952,
+        "input_tokens": 1809,
+        "output_tokens": 45,
+        "cost_usd": 0.000796,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1170,11 +1172,11 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "No FX rate for Japanese yen (JPY) on 2026-09-30 is available in the data, so the portfolio value in JPY cannot be calculated.",
+        "explanation": "No FX rate available for Japanese yen (JPY) on 2026-09-30 to convert USD portfolio value to JPY.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT value_usd FROM portfolio_value('2026-09-30') WHERE account_id = 'TOTAL';",
+            "sql": "SELECT value_usd FROM portfolio_value('2026-09-30') WHERE account_id = 'TOTAL'",
             "columns": [
               "value_usd"
             ],
@@ -1188,7 +1190,7 @@
           },
           {
             "id": 2,
-            "sql": "SELECT rate_to_usd FROM fx_rates WHERE currency = 'JPY' AND date = '2026-09-30';",
+            "sql": "SELECT rate_to_usd FROM fx_rates WHERE currency = 'JPY' AND date = '2026-09-30'",
             "columns": [
               "rate_to_usd"
             ],
@@ -1200,10 +1202,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 3,
-        "latency_ms": 4277,
-        "input_tokens": 5293,
-        "output_tokens": 121,
-        "cost_usd": 0.002311,
+        "latency_ms": 4795,
+        "input_tokens": 5668,
+        "output_tokens": 114,
+        "cost_usd": 0.00245,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1225,10 +1227,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 1,
-        "latency_ms": 1429,
-        "input_tokens": 1688,
+        "latency_ms": 3411,
+        "input_tokens": 1813,
         "output_tokens": 43,
-        "cost_usd": 0.000744,
+        "cost_usd": 0.000794,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1245,7 +1247,7 @@
         "values": null,
         "label": null,
         "unit": null,
-        "explanation": "The date 2026-12-15 is outside the data coverage range, which ends on 2026-11-30.",
+        "explanation": "The date 2026-12-15 is outside the available data range which ends on 2026-11-30.",
         "queries": [
           {
             "id": 1,
@@ -1265,10 +1267,10 @@
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
         "steps": 2,
-        "latency_ms": 2829,
-        "input_tokens": 3446,
-        "output_tokens": 69,
-        "cost_usd": 0.001489,
+        "latency_ms": 2852,
+        "input_tokens": 3696,
+        "output_tokens": 68,
+        "cost_usd": 0.001587,
         "rate_limit_wait_ms": 0
       }
     },
@@ -1285,11 +1287,19 @@
         "values": null,
         "label": null,
         "unit": "USD",
-        "explanation": "The total dividends paid by the bond fund in 2026, in USD, calculated from the income table joined with securities filtered by asset_class 'bond' and type 'DIVIDEND'.",
+        "explanation": "The total dividends paid by the bond fund in 2026, summed in USD from the income data joined with securities to filter bond asset class.",
         "queries": [
           {
             "id": 1,
-            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd\nFROM income\nJOIN securities ON income.security_id = securities.security_id\nWHERE securities.asset_class = 'bond'\nAND income.type = 'DIVIDEND'\nAND income.date BETWEEN '2026-01-01' AND '2026-12-31';",
+            "sql": "SELECT SUM(amount_usd) AS total_dividends_usd FROM income WHERE type = 'DIVIDEND' AND asset_class = 'bond' AND date BETWEEN '2026-01-01' AND '2026-12-31'",
+            "columns": [],
+            "rows": [],
+            "truncated": false,
+            "error": "Binder Error: Referenced column \"asset_class\" not found in FROM clause!"
+          },
+          {
+            "id": 2,
+            "sql": "SELECT SUM(i.amount_usd) AS total_dividends_usd FROM income i JOIN securities s ON i.security_id = s.security_id WHERE i.type = 'DIVIDEND' AND s.asset_class = 'bond' AND i.date BETWEEN '2026-01-01' AND '2026-12-31'",
             "columns": [
               "total_dividends_usd"
             ],
@@ -1304,11 +1314,11 @@
         ],
         "model": "gpt-4.1-mini",
         "prompt_version": "v1",
-        "steps": 2,
-        "latency_ms": 3945,
-        "input_tokens": 3505,
-        "output_tokens": 150,
-        "cost_usd": 0.001642,
+        "steps": 3,
+        "latency_ms": 5923,
+        "input_tokens": 5767,
+        "output_tokens": 201,
+        "cost_usd": 0.002628,
         "rate_limit_wait_ms": 0
       }
     }
